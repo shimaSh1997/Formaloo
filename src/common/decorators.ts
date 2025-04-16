@@ -1,18 +1,13 @@
 import { Request, Response, NextFunction } from 'express';
 
-export type HttpMethod = 'get' | 'post' | 'put' | 'delete'| 'patch';
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 type RouteHandler = (...args: any[]) => any;
 
 export interface RouteMetadata {
 	method: HttpMethod;
 	path: string;
 	handler: RouteHandler;
-	fullPath: string;
-	propertyKey: string;
-	summary: string;
-
 }
-
 
 type ControllerConstructor = new (...args: any[]) => any;
 
@@ -20,21 +15,11 @@ export function Controller(baseRoute: string = '') {
 	return function (target: ControllerConstructor) {
 		target.prototype.baseRoute = baseRoute;
 		target.prototype.routes = target.prototype.routes || [];
-		target.prototype.routes.forEach((route: RouteMetadata) => {
-
-			const fullPath = `/balon/${baseRoute}${route?.path === undefined ? '' : route.path}`.replace(
-				/\/{2,}/g,
-				'/'
-			);
-			// for swagger set this property to route of controller
-			route.fullPath = fullPath;
-		})
-	
 	};
 }
 
-export function createHttpDecorator(method: HttpMethod ) {
-	return function (path?: string, summary?:string) {
+export function createHttpDecorator(method: HttpMethod) {
+	return function (path?: string) {
 		return function (target: any, propertyKey: string, descriptor: PropertyDescriptor) {
 			if (!target.routes) {
 				target.routes = [];
@@ -42,23 +27,16 @@ export function createHttpDecorator(method: HttpMethod ) {
 			target.routes.push({
 				method,
 				path,
-				propertyKey,
 				handler: descriptor.value as RouteHandler,
-				summary,
 			});
-
-
-
 		};
 	};
 }
 
-export const Get = createHttpDecorator('get');
-export const Post = createHttpDecorator('post');
-export const Put = createHttpDecorator('put');
-export const Delete = createHttpDecorator('delete');
-export const Patch = createHttpDecorator('patch');
-
+export const Get = createHttpDecorator('GET');
+export const Post = createHttpDecorator('POST');
+export const Put = createHttpDecorator('PUT');
+export const Delete = createHttpDecorator('DELETE');
 
 // Define types for parameter handlers
 export type ParamHandler<T = string> = (req: Request) => T;
@@ -83,13 +61,6 @@ export function Body() {
 	return function (target: any, propertyKey: string, index: number) {
 		target.bodyHandlers = target.bodyHandlers || [];
 		target.bodyHandlers[index] = (req: Request) => req.body;
-	};
-}
-
-export function Params() {
-	return function (target: any, propertyKey: string, index: number) {
-		target.paramsHandlers = target.paramsHandlers || [];
-		target.paramsHandlers[index] = (req: Request) => req.params;
 	};
 }
 

@@ -1,6 +1,6 @@
 import { DataSource, DataSourceOptions } from "typeorm";
 import * as dotenv from "dotenv";
-
+import { SurveyEntity } from "../modules/v1/surveys/survey.entity";
 
 dotenv.config();
 
@@ -12,7 +12,7 @@ const options: DataSourceOptions = {
   database: process.env.MSSQL_DATABASE_NAME,
   synchronize: process.env.MSSQL_DATABASE_SYNCHRONIZE === "true", // این قسمت برای همگام‌سازی اتوماتیک ساختار دیتابیس
   logging: process.env.MSSQL_DATABASE_LOADING === "true",
-  entities: [],
+  entities: [SurveyEntity],
   migrations: [__dirname + "/migrations/*.ts"],
   subscribers: [],
   options: {
