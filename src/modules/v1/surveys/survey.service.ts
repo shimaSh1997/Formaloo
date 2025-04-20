@@ -26,7 +26,7 @@ export class SurveyService {
     queryParams: Record<string, string>
   ): Promise<IPaginationAndData<SurveyEntity[]>> {
     const typeormQuery = this.surveyRepository.createQueryBuilder("survey");
-    
+
     const queryGenerator = new QueryGenerator<SurveyEntity>({
       typeormQuery,
       queryParams,
@@ -35,5 +35,13 @@ export class SurveyService {
     });
     const result = await queryGenerator.createFinalResult();
     return result;
+  }
+
+  async findSurveyByUniversalId(
+    universalId: string
+  ): Promise<SurveyEntity | null> {
+    return this.surveyRepository.findOne({
+      where: { universalId: universalId },
+    });
   }
 }

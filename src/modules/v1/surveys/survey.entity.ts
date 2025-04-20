@@ -33,8 +33,9 @@ export class SurveyEntity {
     type: "tinyint",
     enum: typeOfSurvey,
     nullable: false,
+    default: typeOfSurvey.PERSONAL,
   })
-  type: string;
+  type: typeOfSurvey;
 
   @Column({
     type: "nvarchar",

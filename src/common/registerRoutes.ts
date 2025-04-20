@@ -41,12 +41,18 @@ export function registerRoutes(app: Express) {
   return (controllerInstance: any) => {
     const baseRoute = controllerInstance.baseRoute || "";
     const routes: RouteMetadata[] = controllerInstance.routes || [];
-    const httpResponse = new HttpResponse({ name: controllerInstance.constructor.name });
+    const httpResponse = new HttpResponse({
+      name: controllerInstance.constructor.name,
+    });
 
     routes.forEach((route: RouteMetadata) => {
-      const fullPath = `/${baseRoute}${route.path || ""}`.replace(/\/{2,}/g, "/");
+      const fullPath = `/${baseRoute}${route.path || ""}`.replace(
+        /\/{2,}/g,
+        "/"
+      );
       const method = route.method.toLowerCase();
-      const handler = controllerInstance[route.propertyKey].bind(controllerInstance);
+      const handler =
+        controllerInstance[route.propertyKey].bind(controllerInstance);
 
       const swaggerPath = fullPath.replace(/:([a-zA-Z0-9_]+)/g, "{$1}");
 
@@ -59,7 +65,7 @@ export function registerRoutes(app: Express) {
       let schema = undefined;
 
       if (route.dto && route.dto instanceof yup.ObjectSchema) {
-        schema = getSchema(route.dto); 
+        schema = getSchema(route.dto);
         requestBody = {
           required: true,
           content: {
@@ -92,9 +98,12 @@ export function registerRoutes(app: Express) {
 
       // Register Express route with body/query/param handler support
       app[method](fullPath, async (req: Request, res: Response) => {
-        const paramHandlers: ParamHandler[] = controllerInstance.paramHandlers || [];
-        const queryHandlers: QueryHandler[] = controllerInstance.queryHandlers || [];
-        const bodyHandlers: BodyHandler[] = controllerInstance.bodyHandlers || [];
+        const paramHandlers: ParamHandler[] =
+          controllerInstance.paramHandlers || [];
+        const queryHandlers: QueryHandler[] =
+          controllerInstance.queryHandlers || [];
+        const bodyHandlers: BodyHandler[] =
+          controllerInstance.bodyHandlers || [];
 
         const args: any[] = [
           ...paramHandlers.map((handler: ParamHandler) => handler(req)),
