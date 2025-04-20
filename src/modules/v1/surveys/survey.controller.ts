@@ -1,7 +1,11 @@
 import { Request, Response } from "express";
-import { Controller, Post } from "../../../common/decorators";
+import { Controller, Get, Post } from "../../../common/decorators";
 import { HttpResponse } from "../../../common/HttpResponse";
 import { SurveyService } from "./survey.service";
+import { CreateSurveyDto } from "./dtos/create.dto";
+import { SurveyEntity } from "./survey.entity";
+import { ValidateQuery } from "../../../common/validators";
+import { paginationParamsValidation } from "../../../common/validators/paginationParams.validator";
 
 @Controller("/survey")
 export class surveyController {
@@ -15,7 +19,7 @@ export class surveyController {
     });
   }
 
-  @Post()
+  @Post("", "Create a new survey", CreateSurveyDto, SurveyEntity)
   // @ValidateBody(createFlowSchema)
   async createSurvey(req: Request, res: Response): Promise<void> {
     try {
@@ -32,6 +36,58 @@ export class surveyController {
       });
     }
   }
+
+  @Get("", "Get all surveys", null, null)
+	@ValidateQuery(paginationParamsValidation)
+	async getSurveys(req: Request, res: Response): Promise<void> {
+		try {
+			const result = await this.surveyervice.findAllSurveys(
+				req.query as Record<string, string>,
+			);
+			if (result.data.length) {
+				this.httpResponse.founded({
+					res,
+					...result,
+				});
+			} else {
+				this.httpResponse.notFound({
+					res,
+					data: [],
+				});
+			}
+		} catch (error) {
+			console.log(error);
+			this.httpResponse.internalServerError({
+				res,
+			});
+		}
+	}
+
+
+	// @Get('/:universalId')
+	// @ValidateParams(universalIdInParamsValidate)
+	// async getFlow(req: Request, res: Response): Promise<void> {
+	// 	try {
+	// 		const flow = await this.flowService.findFlowByUniversalId(req.params.universalId);
+	// 		if (flow) {
+	// 			this.httpResponse.founded({
+	// 				res,
+	// 				data: flow,
+	// 			});
+	// 		} else {
+	// 			this.httpResponse.notFound({
+	// 				res,
+	// 				data: null,
+	// 			});
+	// 		}
+	// 	} catch (error) {
+	// 		console.log(error);
+	// 		this.httpResponse.internalServerError({
+	// 			res,
+	// 		});
+	// 	}
+	// }
+
+
+
 }
-
-

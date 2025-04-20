@@ -1,7 +1,8 @@
 import mainDatabase from "../../../typeorm/mainDatabase";
-import { HttpResponse } from "../../../common/HttpResponse";
 import { SurveyEntity } from "./survey.entity";
-import { CreateSurveyDto } from "./dtos/create.dto";
+import { CreateSurveyType } from "./dtos/create.dto";
+import { IPaginationAndData } from "../../../common/pagination";
+import { QueryGenerator } from "../../../common/processQueryParams";
 
 export class SurveyService {
   private surveyRepository: any;
@@ -15,9 +16,24 @@ export class SurveyService {
     this.surveyRepository = dbInstance.getRepository(SurveyEntity);
   }
 
-  async createSurvey(createSurvey: CreateSurveyDto): Promise<SurveyEntity> {
+  async createSurvey(createSurvey: CreateSurveyType): Promise<SurveyEntity> {
     const survey = this.surveyRepository.create(createSurvey);
     const save = await this.surveyRepository.save(survey);
     return save;
+  }
+
+  async findAllSurveys(
+    queryParams: Record<string, string>
+  ): Promise<IPaginationAndData<SurveyEntity[]>> {
+    const typeormQuery = this.surveyRepository.createQueryBuilder("survey");
+    
+    const queryGenerator = new QueryGenerator<SurveyEntity>({
+      typeormQuery,
+      queryParams,
+      entity: this.surveyRepository,
+      alias: "survey",
+    });
+    const result = await queryGenerator.createFinalResult();
+    return result;
   }
 }

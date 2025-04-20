@@ -1,22 +1,33 @@
-import { IsNotEmpty, IsString } from "class-validator";
-export class CreateSurveyDto {
-  @IsString()
-  @IsNotEmpty()
-  surveyId: string;
+import * as yup from "yup";
 
-  @IsString()
-  @IsNotEmpty()
-  title: string;
+export const CreateSurveyDto = yup.object({
+  title: yup.string().required(),
+  type: yup.string().required(),
+  department: yup.string().required(),
+  url: yup.string().required(),
+});
 
-  @IsString()
-  @IsNotEmpty()
-  type: string;
+export type CreateSurveyType = yup.InferType<typeof CreateSurveyDto>;
 
-  @IsString()
-  @IsNotEmpty()
-  department: string;
+// import { IsNotEmpty, IsString } from "class-validator";
+// export class CreateSurveyDto {
+//   @IsString()
+//   @IsNotEmpty()
+//   surveyId: string;
 
-  @IsString()
-  @IsNotEmpty()
-  url: string;
-}
+//   @IsString()
+//   @IsNotEmpty()
+//   title: string;
+
+//   @IsString()
+//   @IsNotEmpty()
+//   type: string;
+
+//   @IsString()
+//   @IsNotEmpty()
+//   department: string;
+
+//   @IsString()
+//   @IsNotEmpty()
+//   url: string;
+// }

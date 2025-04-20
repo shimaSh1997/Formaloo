@@ -8,6 +8,7 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
+import { typeOfSurvey } from "./type";
 @Entity("survey")
 export class SurveyEntity {
   @PrimaryGeneratedColumn()
@@ -25,9 +26,29 @@ export class SurveyEntity {
     type: "nvarchar",
     length: 500,
     nullable: false,
-    unique: true,
   })
   title: string;
+
+  @Column({
+    type: "tinyint",
+    enum: typeOfSurvey,
+    nullable: false,
+  })
+  type: string;
+
+  @Column({
+    type: "nvarchar",
+    length: 300,
+    nullable: false,
+  })
+  department: string;
+
+  @Column({
+    type: "nvarchar",
+    length: 150,
+    nullable: false,
+  })
+  url: string;
 
   @CreateDateColumn({
     type: "datetime",
