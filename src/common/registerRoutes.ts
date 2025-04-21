@@ -64,7 +64,11 @@ export function registerRoutes(app: Express) {
       let requestBody = undefined;
       let schema = undefined;
 
-      if (route.dto && route.dto instanceof yup.ObjectSchema) {
+      if (
+        route.dto &&
+        route.dto instanceof yup.ObjectSchema &&
+        route.method !== "GET"
+      ) {
         schema = getSchema(route.dto);
         requestBody = {
           required: true,
@@ -77,11 +81,24 @@ export function registerRoutes(app: Express) {
         };
       }
 
+      const swaggerParams =
+        controllerInstance.paramMeta?.[route.propertyKey] || [];
+
+        const queryParams =
+        controllerInstance.constructor.queryMeta?.[route.propertyKey] || [];
+      
+      const paramParams =
+        controllerInstance.constructor.paramMeta?.[route.propertyKey] || [];
+
+      const parameters = [...queryParams, ...paramParams];
+      console.dir(parameters, { depth: null });
+
       routesDoc.swagger.paths[swaggerPath] = {
         ...(routesDoc.swagger.paths[swaggerPath] || {}),
         [method]: {
           tags: [controllerInstance.constructor.name],
           summary: route.summary,
+          parameters: parameters,
           requestBody,
           responses: {
             200: {

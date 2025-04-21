@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { Controller, Get, Post } from "../../../common/decorators";
+import { Controller, Get, Param, Post } from "../../../common/decorators";
 import { HttpResponse } from "../../../common/HttpResponse";
 import { SurveyService } from "./survey.service";
 import { CreateSurveyDto } from "./dtos/create.dto";
@@ -43,6 +43,7 @@ export class surveyController {
   @ValidateQuery(paginationParamsValidation)
   async getSurveys(req: Request, res: Response): Promise<void> {
     try {
+      console.log(req.query)
       const result = await this.surveyervice.findAllSurveys(
         req.query as Record<string, string>
       );
@@ -69,13 +70,13 @@ export class surveyController {
   @ValidateParams(universalIdInParamsValidate)
   async getSurvey(req: Request, res: Response): Promise<void> {
     try {
-      const flow = await this.surveyervice.findSurveyByUniversalId(
+      const survey = await this.surveyervice.findSurveyByUniversalId(
         req.params.universalId
       );
-      if (flow) {
+      if (survey) {
         this.httpResponse.founded({
           res,
-          data: flow,
+          data: survey,
         });
       } else {
         this.httpResponse.notFound({
