@@ -4,11 +4,14 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
 import { typeOfSurvey } from "./type";
+import { QuestionEntity } from "../question/question.entity";
+import { ResponseEntity } from "../response/response.entity";
 @Entity("survey")
 export class SurveyEntity {
   @PrimaryGeneratedColumn()
@@ -50,6 +53,12 @@ export class SurveyEntity {
     nullable: false,
   })
   url: string;
+
+  @OneToMany(() => QuestionEntity, (question) => question.survey)
+  questions: QuestionEntity[];
+
+  @OneToMany(() => ResponseEntity, (response) => response.survey)
+  responses: ResponseEntity[];
 
   @CreateDateColumn({
     type: "datetime",

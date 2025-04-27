@@ -43,7 +43,7 @@ export class surveyController {
   @ValidateQuery(paginationParamsValidation)
   async getSurveys(req: Request, res: Response): Promise<void> {
     try {
-      console.log(req.query)
+      // console.log(req.query)
       const result = await this.surveyervice.findAllSurveys(
         req.query as Record<string, string>
       );

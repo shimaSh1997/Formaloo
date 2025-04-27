@@ -1,0 +1,7 @@
+export enum typeOfQuestion {
+  SINGLE_CHOICE = "SINGLE_CHOICE",
+  MULTIPLE_CHOICE = "MULTIPLE_CHOICE",
+  TEXT = "TEXT",
+  DATE = "DATE",
+  NUMBER = "NUMBER",
+}
