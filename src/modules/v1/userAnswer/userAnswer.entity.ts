@@ -4,16 +4,14 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
-  ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
-import { SurveyEntity } from "../surveys/survey.entity";
-import { AnswerEntity } from "../answer/answer.entity";
-@Entity("response")
-export class ResponseEntity {
+import { QuestionEntity } from "../question/question.entity";
+@Entity("user-answer")
+export class UserAnswerEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -24,26 +22,6 @@ export class ResponseEntity {
     nullable: false,
   })
   universalId: string;
-
-  @Column({
-    type: "varchar",
-    length: 36,
-    unique: true,
-    nullable: false,
-  })
-  userId: string;
-
-  @Column({
-    type: "date",
-    nullable: false,
-  })
-  submittedAt: Date;
-
-  @ManyToOne(() => SurveyEntity, (survey) => survey.responses)
-  survey: SurveyEntity;
-
-  @OneToMany(() => AnswerEntity, (answer) => answer.response)
-  answers: AnswerEntity[];
 
   @CreateDateColumn({
     type: "datetime",
