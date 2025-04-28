@@ -4,7 +4,11 @@ import { SurveyEntity } from "../modules/v1/surveys/survey.entity";
 import { QuestionEntity } from "../modules/v1/question/question.entity";
 import { AnswerEntity } from "../modules/v1/answer/answer.entity";
 import { ResponseEntity } from "../modules/v1/response/response.entity";
-import { OptionEntity } from "../modules/v1/option/option.entity";
+import { QuestionOptionEntity } from "../modules/v1/questionOption/questionOption.entity";
+import { TextConstraintEntity } from "../modules/v1/textConstraint/textConstraint.entity";
+import { NumberConstraintEntity } from "../modules/v1/numberConstraint/numberConstraint.entity";
+import { MultipleChoiceConstraintEntity } from "../modules/v1/multipleChoiceConstraint/multipleChoiceConstraint.entity";
+import { AnswerSelectedOptionEntity } from "../modules/v1/answerSelectedOption/answerSelectedOption.entity";
 
 dotenv.config();
 
@@ -21,7 +25,11 @@ const options: DataSourceOptions = {
     QuestionEntity,
     AnswerEntity,
     ResponseEntity,
-    OptionEntity,
+    QuestionOptionEntity,
+    TextConstraintEntity,
+    NumberConstraintEntity,
+    MultipleChoiceConstraintEntity,
+    AnswerSelectedOptionEntity,
   ],
   migrations: [__dirname + "/migrations/*.ts"],
   subscribers: [],

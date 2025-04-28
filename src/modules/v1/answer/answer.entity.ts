@@ -5,12 +5,14 @@ import {
   DeleteDateColumn,
   Entity,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
 import { ResponseEntity } from "../response/response.entity";
 import { QuestionEntity } from "../question/question.entity";
+import { AnswerSelectedOptionEntity } from "../answerSelectedOption/answerSelectedOption.entity";
 
 @Entity("answer")
 export class AnswerEntity {
@@ -28,27 +30,21 @@ export class AnswerEntity {
   @Column({
     type: "nvarchar",
     length: 500,
-    nullable: false,
+    nullable: true,
   })
   textAnswer: string;
-
-  @Column({
-    type: "int",
-    nullable: false,
-  })
-  numberAnswer: number;
-
-  @Column({
-    type: "date",
-    nullable: false,
-  })
-  dateAnswer: Date;
 
   @ManyToOne(() => ResponseEntity, (response) => response.answers)
   response: ResponseEntity;
 
-  @ManyToOne(() => QuestionEntity, (question) => question.answers)
+  @ManyToOne(() => QuestionEntity)
   question: QuestionEntity;
+
+  @OneToMany(
+    () => AnswerSelectedOptionEntity,
+    (selectedOption) => selectedOption.answer
+  )
+  selectedOptions: AnswerSelectedOptionEntity[];
 
   @CreateDateColumn({
     type: "datetime",

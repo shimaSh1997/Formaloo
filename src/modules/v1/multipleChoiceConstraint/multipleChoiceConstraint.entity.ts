@@ -4,40 +4,30 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { v4 as uuidv4 } from "uuid";
 import { QuestionEntity } from "../question/question.entity";
 
-@Entity("option")
-export class OptionEntity {
+@Entity("multiple_choice_constraint")
+export class MultipleChoiceConstraintEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
   @Column({
-    type: "varchar",
-    length: 36,
-    unique: true,
-    nullable: false,
+    type: "int",
+    nullable: true,
   })
-  universalId: string;
+  maxSelectedOption: number;
 
-  @Column({
-    type: "nvarchar",
-    length: 500,
-    nullable: false,
-  })
-  textOption: string;
-
-  @Column({
-    type: "date",
-    nullable: false,
-  })
-  submittedAt: Date;
-
-  @ManyToOne(() => QuestionEntity, (question) => question.options)
+  @OneToOne(
+    () => QuestionEntity,
+    (question) => question.multipleChoiceConstraint
+  )
+  @JoinColumn()
   question: QuestionEntity;
 
   @CreateDateColumn({
@@ -61,8 +51,8 @@ export class OptionEntity {
   })
   deletedAt: Date;
 
-  @BeforeInsert()
-  generateUniversalId() {
-    this.universalId = uuidv4();
-  }
+  // @BeforeInsert()
+  // generateUniversalId() {
+  //   this.universalId = uuidv4();
+  // }
 }

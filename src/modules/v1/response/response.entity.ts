@@ -33,9 +33,14 @@ export class ResponseEntity {
   })
   userId: string;
 
+  @Column({
+    type: "date",
+    nullable: false,
+  })
+  submittedAt: Date;
+
   @ManyToOne(() => SurveyEntity, (survey) => survey.responses)
   survey: SurveyEntity;
-
 
   @OneToMany(() => AnswerEntity, (answer) => answer.response)
   answers: AnswerEntity[];

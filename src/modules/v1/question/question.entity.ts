@@ -6,14 +6,18 @@ import {
   Entity,
   ManyToOne,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
-import { typeOfQuestion } from "./type";
 import { SurveyEntity } from "../surveys/survey.entity";
 import { AnswerEntity } from "../answer/answer.entity";
-import { OptionEntity } from "../option/option.entity";
+import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
+import { typeOfAnswer } from "./type";
+import { TextConstraintEntity } from "../textConstraint/textConstraint.entity";
+import { NumberConstraintEntity } from "../numberConstraint/numberConstraint.entity";
+import { MultipleChoiceConstraintEntity } from "../multipleChoiceConstraint/multipleChoiceConstraint.entity";
 
 @Entity("question")
 export class QuestionEntity {
@@ -36,17 +40,14 @@ export class QuestionEntity {
   text: string;
 
   @Column({
-    type: "varchar",
-    enum: typeOfQuestion,
+    type: "nvarchar",
+    enum: typeOfAnswer,
     nullable: false,
-    default: typeOfQuestion.TEXT,
+    default: typeOfAnswer.TEXT,
   })
-  type: typeOfQuestion;
+  answerType: typeOfAnswer;
 
-  @Column({
-    type: "bit",
-    nullable: true,
-  })
+  @Column({ default: false })
   is_required: boolean;
 
   @Column({
@@ -65,11 +66,29 @@ export class QuestionEntity {
   @ManyToOne(() => SurveyEntity, (survey) => survey.questions)
   survey: SurveyEntity;
 
-  @OneToMany(() => AnswerEntity, (answer) => answer.question)
-  answers: AnswerEntity[];
+  // @OneToMany(() => AnswerEntity, (answer) => answer.question)
+  // answers: AnswerEntity[];
 
-  @OneToMany(() => OptionEntity, (option) => option.question)
-  options: OptionEntity[];
+  @OneToMany(() => QuestionOptionEntity, (option) => option.question)
+  options: QuestionOptionEntity[];
+
+  @OneToOne(
+    () => TextConstraintEntity,
+    (textConstraint) => textConstraint.question
+  )
+  textConstraint: TextConstraintEntity;
+
+  @OneToOne(
+    () => NumberConstraintEntity,
+    (numberConstraint) => numberConstraint.question
+  )
+  numberConstraint: NumberConstraintEntity;
+
+  @OneToOne(
+    () => MultipleChoiceConstraintEntity,
+    (multiConstraint) => multiConstraint.question
+  )
+  multipleChoiceConstraint: MultipleChoiceConstraintEntity;
 
   @CreateDateColumn({
     type: "datetime",
