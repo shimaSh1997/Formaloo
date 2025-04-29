@@ -7,6 +7,7 @@ import { QuestionOptionEntity } from "../modules/v1/questionOption/questionOptio
 import { TextConstraintEntity } from "../modules/v1/textConstraint/textConstraint.entity";
 import { NumberConstraintEntity } from "../modules/v1/numberConstraint/numberConstraint.entity";
 import { MultipleChoiceConstraintEntity } from "../modules/v1/multipleChoiceConstraint/multipleChoiceConstraint.entity";
+import { UserAnswerEntity } from "../modules/v1/userAnswer/userAnswer.entity";
 
 dotenv.config();
 
@@ -26,6 +27,7 @@ const options: DataSourceOptions = {
     TextConstraintEntity,
     NumberConstraintEntity,
     MultipleChoiceConstraintEntity,
+    UserAnswerEntity
   ],
   migrations: [__dirname + "/migrations/*.ts"],
   subscribers: [],
