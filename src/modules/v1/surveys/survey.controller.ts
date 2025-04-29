@@ -11,11 +11,11 @@ import { GetSurveyDto } from "./dtos/get.dto";
 
 @Controller("/survey")
 export class surveyController {
-  private surveyervice: SurveyService;
+  private surveyService: SurveyService;
   private httpResponse: HttpResponse;
 
   constructor() {
-    this.surveyervice = new SurveyService();
+    this.surveyService = new SurveyService();
     this.httpResponse = new HttpResponse({
       name: "Survey",
     });
@@ -26,7 +26,7 @@ export class surveyController {
   async createSurvey(req: Request, res: Response): Promise<void> {
     try {
       // req.body.creatorId = req.headers?.['x-user-id'].toString();
-      const newServey = await this.surveyervice.createSurvey(req.body);
+      const newServey = await this.surveyService.createSurvey(req.body);
       this.httpResponse.created({
         res,
         data: newServey,
@@ -44,7 +44,7 @@ export class surveyController {
   async getSurveys(req: Request, res: Response): Promise<void> {
     try {
       // console.log(req.query)
-      const result = await this.surveyervice.findAllSurveys(
+      const result = await this.surveyService.findAllSurveys(
         req.query as Record<string, string>
       );
       if (result.data.length) {
@@ -70,7 +70,7 @@ export class surveyController {
   @ValidateParams(universalIdInParamsValidate)
   async getSurvey(req: Request, res: Response): Promise<void> {
     try {
-      const survey = await this.surveyervice.findSurveyByUniversalId(
+      const survey = await this.surveyService.findSurveyByUniversalId(
         req.params.universalId
       );
       if (survey) {

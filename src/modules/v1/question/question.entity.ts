@@ -12,7 +12,6 @@ import {
 } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
 import { SurveyEntity } from "../surveys/survey.entity";
-import { AnswerEntity } from "../answer/answer.entity";
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
 import { typeOfAnswer } from "./type";
 import { TextConstraintEntity } from "../textConstraint/textConstraint.entity";

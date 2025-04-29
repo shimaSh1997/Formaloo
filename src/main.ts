@@ -9,6 +9,7 @@ import * as process from "node:process";
 import mainDatabase from "./typeorm/mainDatabase";
 import { registerRoutes, routesDoc } from "./common/registerRoutes";
 import { surveyController } from "./modules/v1/surveys/survey.controller";
+import { questionController } from "./modules/v1/question/question.controller";
 import("./types/user");
 const app: Express = express();
 const port = process.env.APP_PORT || 3017;
@@ -36,7 +37,7 @@ app.use(bodyParser.json());
 mainDatabase.getInstance().then(async () => {
   // Register routes for controllers
   const register = registerRoutes(app);
-  const controllers = [surveyController];
+  const controllers = [surveyController, questionController];
 
   // Register all routes
   controllers.forEach((ctrl) => register(new ctrl()));

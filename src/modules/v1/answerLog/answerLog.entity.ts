@@ -4,16 +4,17 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
-import { SurveyEntity } from "../surveys/survey.entity";
-import { AnswerEntity } from "../answer/answer.entity";
-@Entity("response")
-export class ResponseEntity {
+import { QuestionEntity } from "../question/question.entity";
+import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
+@Entity("answer-log")
+export class AnswerLogEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -28,22 +29,29 @@ export class ResponseEntity {
   @Column({
     type: "varchar",
     length: 36,
-    unique: true,
     nullable: false,
   })
   userId: string;
 
-  @Column({
-    type: "date",
+  @ManyToOne(() => QuestionEntity, (question) => question.id, {
     nullable: false,
+    onDelete: "CASCADE",
   })
-  submittedAt: Date;
+  @JoinColumn({ name: "questionId" })
+  question: QuestionEntity;
 
-  @ManyToOne(() => SurveyEntity, (survey) => survey.responses)
-  survey: SurveyEntity;
+  @ManyToOne(() => QuestionOptionEntity, (option) => option.id, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
+  @JoinColumn({ name: "answerOptionId" })
+  answerOption: QuestionOptionEntity | null;
 
-  @OneToMany(() => AnswerEntity, (answer) => answer.response)
-  answers: AnswerEntity[];
+  @Column({
+    type: "nvarchar",
+    nullable: true,
+  })
+  answerText: string | null;
 
   @CreateDateColumn({
     type: "datetime",

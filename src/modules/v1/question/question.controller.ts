@@ -1,94 +1,93 @@
-// import { Request, Response } from "express";
-// import { Controller, Get, Param, Post } from "../../../common/decorators";
-// import { HttpResponse } from "../../../common/HttpResponse";
-// import { SurveyService } from "./survey.service";
-// import { CreateSurveyDto } from "./dtos/create.dto";
-// import { SurveyEntity } from "./survey.entity";
-// import { ValidateParams, ValidateQuery } from "../../../common/validators";
-// import { paginationParamsValidation } from "../../../common/validators/paginationParams.validator";
-// import { universalIdInParamsValidate } from "../../../common/validators/getByUniversalId.validator";
-// import { GetSurveyDto } from "./dtos/get.dto";
+import { Request, Response } from "express";
+import { Controller, Get, Param, Post } from "../../../common/decorators";
+import { HttpResponse } from "../../../common/HttpResponse";
+import { ValidateParams, ValidateQuery } from "../../../common/validators";
+import { paginationParamsValidation } from "../../../common/validators/paginationParams.validator";
+import { universalIdInParamsValidate } from "../../../common/validators/getByUniversalId.validator";
+import { QuestionService } from "./question.service";
+import { CreateQuestionDto } from "./dtos/create.dto";
+import { QuestionEntity } from "./question.entity";
 
-// @Controller("/survey")
-// export class surveyController {
-//   private surveyervice: SurveyService;
-//   private httpResponse: HttpResponse;
+@Controller("/question")
+export class questionController {
+  private questionService: QuestionService;
+  private httpResponse: HttpResponse;
 
-//   constructor() {
-//     this.surveyervice = new SurveyService();
-//     this.httpResponse = new HttpResponse({
-//       name: "Survey",
-//     });
-//   }
+  constructor() {
+    this.questionService = new QuestionService();
+    this.httpResponse = new HttpResponse({
+      name: "Question",
+    });
+  }
 
-//   @Post("", "Create a new survey", CreateSurveyDto, SurveyEntity)
-//   // @ValidateBody(createFlowSchema)
-//   async createSurvey(req: Request, res: Response): Promise<void> {
-//     try {
-//       // req.body.creatorId = req.headers?.['x-user-id'].toString();
-//       const newServey = await this.surveyervice.createSurvey(req.body);
-//       this.httpResponse.created({
-//         res,
-//         data: newServey,
-//       });
-//     } catch (error) {
-//       console.log(error);
-//       this.httpResponse.internalServerError({
-//         res,
-//       });
-//     }
-//   }
+  @Post("", "Create a new question", CreateQuestionDto, QuestionEntity)
+  // @ValidateBody(createFlowSchema)
+  async createQuestion(req: Request, res: Response): Promise<void> {
+    try {
+      // req.body.creatorId = req.headers?.['x-user-id'].toString();
+      const newQuestion = await this.questionService.createQuestion(req.body);
+      this.httpResponse.created({
+        res,
+        data: newQuestion,
+      });
+    } catch (error) {
+      console.log(error);
+      this.httpResponse.internalServerError({
+        res,
+      });
+    }
+  }
 
-//   @Get("", "Get all surveys", null, null)
-//   @ValidateQuery(paginationParamsValidation)
-//   async getSurveys(req: Request, res: Response): Promise<void> {
-//     try {
-//       // console.log(req.query)
-//       const result = await this.surveyervice.findAllSurveys(
-//         req.query as Record<string, string>
-//       );
-//       if (result.data.length) {
-//         this.httpResponse.founded({
-//           res,
-//           ...result,
-//         });
-//       } else {
-//         this.httpResponse.notFound({
-//           res,
-//           data: [],
-//         });
-//       }
-//     } catch (error) {
-//       console.log(error);
-//       this.httpResponse.internalServerError({
-//         res,
-//       });
-//     }
-//   }
+  @Get("", "Get all questions", null, null)
+  @ValidateQuery(paginationParamsValidation)
+  async getQuestions(req: Request, res: Response): Promise<void> {
+    try {
+      // console.log(req.query)
+      const result = await this.questionService.findAllQuestions(
+        req.query as Record<string, string>
+      );
+      if (result.data.length) {
+        this.httpResponse.founded({
+          res,
+          ...result,
+        });
+      } else {
+        this.httpResponse.notFound({
+          res,
+          data: [],
+        });
+      }
+    } catch (error) {
+      console.log(error);
+      this.httpResponse.internalServerError({
+        res,
+      });
+    }
+  }
 
-//   @Get("/:universalId", "Get one survey", GetSurveyDto, SurveyEntity)
-//   @ValidateParams(universalIdInParamsValidate)
-//   async getSurvey(req: Request, res: Response): Promise<void> {
-//     try {
-//       const survey = await this.surveyervice.findSurveyByUniversalId(
-//         req.params.universalId
-//       );
-//       if (survey) {
-//         this.httpResponse.founded({
-//           res,
-//           data: survey,
-//         });
-//       } else {
-//         this.httpResponse.notFound({
-//           res,
-//           data: null,
-//         });
-//       }
-//     } catch (error) {
-//       console.log(error);
-//       this.httpResponse.internalServerError({
-//         res,
-//       });
-//     }
-//   }
-// }
+  @Get("/:universalId", "Get one question", null, null)
+  @ValidateParams(universalIdInParamsValidate)
+  async getQuestion(req: Request, res: Response): Promise<void> {
+    try {
+      const question = await this.questionService.findQuestionByUniversalId(
+        req.params.universalId
+      );
+      if (question) {
+        this.httpResponse.founded({
+          res,
+          data: question,
+        });
+      } else {
+        this.httpResponse.notFound({
+          res,
+          data: null,
+        });
+      }
+    } catch (error) {
+      console.log(error);
+      this.httpResponse.internalServerError({
+        res,
+      });
+    }
+  }
+}

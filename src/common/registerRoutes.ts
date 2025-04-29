@@ -91,7 +91,7 @@ export function registerRoutes(app: Express) {
         controllerInstance.constructor.paramMeta?.[route.propertyKey] || [];
 
       const parameters = [...queryParams, ...paramParams];
-      console.dir(parameters, { depth: null });
+      // console.dir(parameters, { depth: null });
 
       routesDoc.swagger.paths[swaggerPath] = {
         ...(routesDoc.swagger.paths[swaggerPath] || {}),

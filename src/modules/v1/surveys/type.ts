@@ -1,4 +1,4 @@
 export enum typeOfSurvey {
-  PERSONAL = 1,
-  public = 2,
+  PERSONAL = "PERSONAL",
+  public = "PUBLIC",
 }

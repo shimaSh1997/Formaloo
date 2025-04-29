@@ -1,8 +1,12 @@
 import * as yup from "yup";
+import { typeOfSurvey } from "../type";
 
 export const CreateSurveyDto = yup.object({
   title: yup.string().required(),
-  type: yup.string().required(),
+  type: yup
+    .string()
+    .oneOf(Object.values(typeOfSurvey), "Invalid survey type")
+    .required("Type is required"),
   department: yup.string().required(),
   url: yup.string().required(),
 });
