@@ -24,6 +24,7 @@ export class questionController {
   // @ValidateBody(createFlowSchema)
   async createQuestion(req: Request, res: Response): Promise<void> {
     try {
+      console.log('body::: ', req.body)
       // req.body.creatorId = req.headers?.['x-user-id'].toString();
       const newQuestion = await this.questionService.createQuestion(req.body);
       this.httpResponse.created({

@@ -1,5 +1,4 @@
 import {
-  BeforeInsert,
   Column,
   CreateDateColumn,
   DeleteDateColumn,
@@ -8,7 +7,6 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { v4 as uuidv4 } from "uuid";
 import { QuestionEntity } from "../question/question.entity";
 
 @Entity("question_option")

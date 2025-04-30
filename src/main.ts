@@ -10,6 +10,7 @@ import mainDatabase from "./typeorm/mainDatabase";
 import { registerRoutes, routesDoc } from "./common/registerRoutes";
 import { surveyController } from "./modules/v1/surveys/survey.controller";
 import { questionController } from "./modules/v1/question/question.controller";
+import { questionOptionController } from "./modules/v1/questionOption/questionOption.controller";
 import("./types/user");
 const app: Express = express();
 const port = process.env.APP_PORT || 3017;
@@ -37,7 +38,11 @@ app.use(bodyParser.json());
 mainDatabase.getInstance().then(async () => {
   // Register routes for controllers
   const register = registerRoutes(app);
-  const controllers = [surveyController, questionController];
+  const controllers = [
+    surveyController,
+    questionController,
+    questionOptionController,
+  ];
 
   // Register all routes
   controllers.forEach((ctrl) => register(new ctrl()));
