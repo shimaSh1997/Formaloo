@@ -1,12 +1,13 @@
 import { Request, Response } from "express";
 import { Controller, Get, Param, Post } from "../../../common/decorators";
 import { HttpResponse } from "../../../common/HttpResponse";
-import { ValidateParams, ValidateQuery } from "../../../common/validators";
+import { ValidateBody, ValidateParams, ValidateQuery } from "../../../common/validators";
 import { paginationParamsValidation } from "../../../common/validators/paginationParams.validator";
 import { universalIdInParamsValidate } from "../../../common/validators/getByUniversalId.validator";
 import { QuestionService } from "./question.service";
 import { CreateQuestionDto } from "./dtos/create.dto";
 import { QuestionEntity } from "./question.entity";
+import { CreateQuestionSchema } from "./validators/create.validator";
 
 @Controller("/question")
 export class questionController {
@@ -21,7 +22,7 @@ export class questionController {
   }
 
   @Post("", "Create a new question", CreateQuestionDto, QuestionEntity)
-  // @ValidateBody(createFlowSchema)
+  @ValidateBody(CreateQuestionSchema)
   async createQuestion(req: Request, res: Response): Promise<void> {
     try {
       console.log('body::: ', req.body)

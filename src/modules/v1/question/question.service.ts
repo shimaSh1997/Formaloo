@@ -6,12 +6,16 @@ import { CreateQuestionType } from "./dtos/create.dto";
 import { TextConstraintEntity } from "../textConstraint/textConstraint.entity";
 import { NumberConstraintEntity } from "../numberConstraint/numberConstraint.entity";
 import { typeOfAnswer } from "./type";
-import { create } from "domain";
+import { MultipleChoiceConstraintEntity } from "../multipleChoiceConstraint/multipleChoiceConstraint.entity";
+import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
+import { dataSource } from "../../../typeorm/data-source";
 
 export class QuestionService {
   private questionRepository: any;
   private textConstraintRepository: any;
   private numberConstraintRepository: any;
+  private multipleChoiceConstraintRepository: any;
+  private questionOptionRepository: any;
 
   constructor() {
     this.initializeRepository();
@@ -20,10 +24,15 @@ export class QuestionService {
   public async initializeRepository(): Promise<void> {
     const dbInstance = await mainDatabase.getInstance();
     this.questionRepository = dbInstance.getRepository(QuestionEntity);
+    this.questionOptionRepository =
+      dbInstance.getRepository(QuestionOptionEntity);
     this.textConstraintRepository =
       dbInstance.getRepository(TextConstraintEntity);
     this.numberConstraintRepository = dbInstance.getRepository(
       NumberConstraintEntity
+    );
+    this.multipleChoiceConstraintRepository = dbInstance.getRepository(
+      MultipleChoiceConstraintEntity
     );
   }
 
@@ -31,36 +40,71 @@ export class QuestionService {
   async createQuestion(
     createQuestion: CreateQuestionType
   ): Promise<QuestionEntity> {
-    const question = this.questionRepository.create(
-      createQuestion,
-    );
+    return await dataSource.transaction(async (manager) => {
+      const questionRepo = manager.getRepository(QuestionEntity);
+      const textConstraintRepo = manager.getRepository(TextConstraintEntity);
+      const numberConstraintRepo = manager.getRepository(
+        NumberConstraintEntity
+      );
+      const mcConstraintRepo = manager.getRepository(
+        MultipleChoiceConstraintEntity
+      );
+      const optionRepo = manager.getRepository(QuestionOptionEntity);
 
-    const savedQuestion = await this.questionRepository.save(question);
+      const { options, ...questionData } = createQuestion;
+      console.log("questionData::: ", questionData);
+      console.log("options: ", options);
 
-    if (
-      createQuestion.answerType === typeOfAnswer.TEXT &&
-      createQuestion.textConstraint
-    ) {
-      const textConstraint = this.textConstraintRepository.create({
-        ...createQuestion.textConstraint,
-        question: savedQuestion,
-      });
+      const question = questionRepo.create(questionData);
+      const savedQuestion = await manager.save(question);
 
-      await this.textConstraintRepository.save(textConstraint);
-    }
+      // throw new Error("Simulate failure")
 
-    if (
-      createQuestion.answerType === typeOfAnswer.NUMBER &&
-      createQuestion.numberConstraint
-    ) {
-      const numberConstraint = this.numberConstraintRepository.create({
-        ...createQuestion.numberConstraint,
-        question: savedQuestion,
-      });
-      await this.numberConstraintRepository.save(numberConstraint);
-    }
+      if (
+        createQuestion.answerType === typeOfAnswer.TEXT &&
+        createQuestion.textConstraint
+      ) {
+        const textConstraint = textConstraintRepo.create({
+          ...createQuestion.textConstraint,
+          question: savedQuestion,
+        });
+        await manager.save(textConstraint);
+      }
 
-    return savedQuestion;
+      if (
+        createQuestion.answerType === typeOfAnswer.NUMBER &&
+        createQuestion.numberConstraint
+      ) {
+        const numberConstraint = numberConstraintRepo.create({
+          ...createQuestion.numberConstraint,
+          question: savedQuestion,
+        });
+        await manager.save(numberConstraint);
+      }
+
+      if (
+        createQuestion.answerType === typeOfAnswer.MULTIPLE_CHOICE &&
+        createQuestion.multipleChoiceConstraint
+      ) {
+        const multipleChoiceConstraint = mcConstraintRepo.create({
+          ...createQuestion.multipleChoiceConstraint,
+          question: savedQuestion,
+        });
+        await manager.save(multipleChoiceConstraint);
+      }
+      if (
+        createQuestion.options &&
+        createQuestion.answerType === typeOfAnswer.MULTIPLE_CHOICE
+      ) {
+        const options = createQuestion.options?.map((opt) => ({
+          textOption: opt,
+          question: savedQuestion,
+        }));
+
+        await manager.save(optionRepo.create(options));
+      }
+      return savedQuestion;
+    });
   }
 
   async findAllQuestions(

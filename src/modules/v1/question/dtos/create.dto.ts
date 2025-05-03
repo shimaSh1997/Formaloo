@@ -17,7 +17,7 @@ export const CreateQuestionDto = yup.object({
   surveyId: yup.string().uuid().required("Survey ID is required"),
 
   // Optional: Accept an array of option texts if it's a multiple-choice question
-  // options: yup.array().of(yup.string().max(500)).optional(),
+  options: yup.array().of(yup.string().max(500)).optional(),
 
   // Optional: Include constraint objects for validation (if needed)
   textConstraint: yup
