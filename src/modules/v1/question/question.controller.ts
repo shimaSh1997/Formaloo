@@ -1,13 +1,19 @@
 import { Request, Response } from "express";
 import { Controller, Get, Param, Post } from "../../../common/decorators";
 import { HttpResponse } from "../../../common/HttpResponse";
-import { ValidateBody, ValidateParams, ValidateQuery } from "../../../common/validators";
+import {
+  ValidateBody,
+  ValidateParams,
+  ValidateQuery,
+} from "../../../common/validators";
 import { paginationParamsValidation } from "../../../common/validators/paginationParams.validator";
 import { universalIdInParamsValidate } from "../../../common/validators/getByUniversalId.validator";
-import { QuestionService } from "./question.service";
-import { CreateQuestionDto } from "./dtos/create.dto";
+import { HttpException, QuestionService } from "./question.service";
+import { CreateQuestionDto, CreateQuestionType } from "./dtos/create.dto";
 import { QuestionEntity } from "./question.entity";
-import { CreateQuestionSchema } from "./validators/create.validator";
+import {
+  CreateQuestionSchema,
+} from "./validators/create.validator";
 
 @Controller("/question")
 export class questionController {
@@ -25,9 +31,9 @@ export class questionController {
   @ValidateBody(CreateQuestionSchema)
   async createQuestion(req: Request, res: Response): Promise<void> {
     try {
-      console.log('body::: ', req.body)
+      const body: CreateQuestionType = req.body;
       // req.body.creatorId = req.headers?.['x-user-id'].toString();
-      const newQuestion = await this.questionService.createQuestion(req.body);
+      const newQuestion = await this.questionService.createQuestion(body);
       this.httpResponse.created({
         res,
         data: newQuestion,
@@ -43,26 +49,42 @@ export class questionController {
   @Get("", "Get all questions", null, null)
   @ValidateQuery(paginationParamsValidation)
   async getQuestions(req: Request, res: Response): Promise<void> {
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 10;
     try {
-      // console.log(req.query)
-      const result = await this.questionService.findAllQuestions(
-        req.query as Record<string, string>
+      const { data, total } = await this.questionService.findAllQuestions(
+        page,
+        limit
       );
-      if (result.data.length) {
-        this.httpResponse.founded({
+      if (data.length) {
+        return this.httpResponse.founded({
           res,
-          ...result,
+          data: data,
+          pagination: {
+            page: page,
+            limit: limit,
+            items: total,
+            pages: Math.ceil(total / limit),
+          },
         });
       } else {
-        this.httpResponse.notFound({
+        return this.httpResponse.notFound({
           res,
           data: [],
         });
       }
     } catch (error) {
-      console.log(error);
-      this.httpResponse.internalServerError({
+      if (error instanceof HttpException) {
+        return this.httpResponse.internalServerError({
+          res,
+          message: error.message,
+          status: error.status,
+        });
+      }
+      return this.httpResponse.internalServerError({
         res,
+        message: "An unexpected error occurred",
+        status: 400,
       });
     }
   }

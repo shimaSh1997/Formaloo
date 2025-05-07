@@ -1,22 +1,6 @@
 import * as yup from "yup";
 import { typeOfAnswer } from "../type";
 
-// Constraint schemas
-const textConstraintSchema = yup.object({
-  minLength: yup.number().min(0),
-  maxLength: yup.number().min(1),
-});
-
-const numberConstraintSchema = yup.object({
-  min: yup.number(),
-  max: yup.number(),
-});
-
-const multipleChoiceConstraintSchema = yup.object({
-  minChoice: yup.number().min(1),
-  maxChoice: yup.number().min(1),
-});
-
 // Main validation schema
 export const CreateQuestionSchema = yup.object({
   text: yup.string().required("Question text is required"),
@@ -28,7 +12,7 @@ export const CreateQuestionSchema = yup.object({
   is_required: yup.boolean().optional(),
   description: yup.string().optional(),
   order: yup.number().optional(),
-  surveyId: yup.string().uuid().required(),
+  // surveyId: yup.string().uuid().required(),
 
   options: yup
     .array()
@@ -41,28 +25,59 @@ export const CreateQuestionSchema = yup.object({
           .required("Options are required"),
       otherwise: (schema) => schema.notRequired(),
     }),
-    
-  textConstraint: yup.object().when("answerType", {
-    is: typeOfAnswer.TEXT,
-    then: () => textConstraintSchema.required("text constraint is requiered"),
-    otherwise: () => yup.mixed().notRequired(),
-  }),
 
-  numberConstraint: yup.object().when("answerType", {
-    is: typeOfAnswer.NUMBER,
-    then: () =>
-      numberConstraintSchema.required("Number constraint is required"),
-    otherwise: () => yup.mixed().notRequired(),
-  }),
+  textConstraint: yup
+    .object({
+      minLength: yup.number().min(0),
+      maxLength: yup.number().min(1),
+    })
+    .test(
+      "required-if-text",
+      "Text constraint is required for TEXT type",
+      (value, context) => {
+        // console.log(context);
+        const { answerType } = context.parent;
+        if (answerType === typeOfAnswer.TEXT) {
+          return false;
+        }
+        return true;
+      }
+    ),
+  numberConstraint: yup
+    .object({
+      min: yup.number(),
+      max: yup.number(),
+    })
+    .test(
+      "required-if-number",
+      "Number constraint is required for NUMBER type",
+      (value, context) => {
+        const { answerType } = context.parent;
+        if (answerType === typeOfAnswer.NUMBER) {
+          console.log(!!(value && Object.keys(value).length));
+          return !!(value && Object.keys(value).length);
+        }
+        return true;
+      }
+    ),
 
-  multipleChoiceConstraint: yup.object().when("answerType", {
-    is: typeOfAnswer.MULTIPLE_CHOICE,
-    then: () =>
-      multipleChoiceConstraintSchema.required(
-        "Multiple choice constraint is required"
-      ),
-    otherwise: () => yup.mixed().notRequired(),
-  }),
+  multipleChoiceConstraint: yup
+    .object({
+      minChoice: yup.number().min(1),
+      maxChoice: yup.number().min(1),
+    })
+    .test(
+      "required-if-multiple-choice",
+      "Multiple choice constraint is required for MULTIPLE_CHOICE type",
+      (value, context) => {
+        const { answerType } = context.parent;
+        if (answerType === typeOfAnswer.MULTIPLE_CHOICE) {
+          console.log(!!(value && Object.keys(value).length));
+          return !!(value && Object.keys(value).length);
+        }
+        return true;
+      }
+    ),
 });
 
 export type CreateQuestionDto = yup.InferType<typeof CreateQuestionSchema>;

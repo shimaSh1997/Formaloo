@@ -10,6 +10,14 @@ import { MultipleChoiceConstraintEntity } from "../multipleChoiceConstraint/mult
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
 import { dataSource } from "../../../typeorm/data-source";
 
+export class HttpException extends Error {
+  constructor(
+    public status: number,
+    public message: string
+  ) {
+    super(message);
+  }
+}
 export class QuestionService {
   private questionRepository: any;
   private textConstraintRepository: any;
@@ -108,19 +116,19 @@ export class QuestionService {
   }
 
   async findAllQuestions(
-    queryParams: Record<string, string>
-  ): Promise<IPaginationAndData<QuestionEntity[]>> {
-    console.log("queryParams: ", queryParams);
-    const typeormQuery = this.questionRepository.createQueryBuilder("question");
-
-    const queryGenerator = new QueryGenerator<QuestionEntity>({
-      typeormQuery,
-      queryParams,
-      entity: this.questionRepository,
-      alias: "question",
-    });
-    const result = await queryGenerator.createFinalResult();
-    return result;
+    page: number = 1,
+    limit: number = 10
+  ): Promise<{ data: QuestionEntity[]; total: number }> {
+    try {
+      const [data, total] = await this.questionRepository.findAndCount({
+        skip: (page - 1) * limit,
+        take: limit,
+      });
+      return { data, total };
+    } catch (error) {
+      console.error(error);
+      throw new HttpException(400, "Failed to fetch questions");
+    }
   }
 
   async findQuestionByUniversalId(
