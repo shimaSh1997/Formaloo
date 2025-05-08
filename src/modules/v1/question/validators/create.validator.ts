@@ -63,8 +63,7 @@ export const CreateQuestionSchema = yup.object({
 
   multipleChoiceConstraint: yup
     .object({
-      minChoice: yup.number().min(1),
-      maxChoice: yup.number().min(1),
+      maxSelectedOption:yup.number()
     })
     .test(
       "required-if-multiple-choice",

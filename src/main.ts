@@ -11,6 +11,7 @@ import { registerRoutes, routesDoc } from "./common/registerRoutes";
 import { surveyController } from "./modules/v1/surveys/survey.controller";
 import { questionController } from "./modules/v1/question/question.controller";
 import { questionOptionController } from "./modules/v1/questionOption/questionOption.controller";
+import { answerLogController } from "./modules/v1/answerLog/answerLog.controller";
 import("./types/user");
 const app: Express = express();
 const port = process.env.APP_PORT || 3017;
@@ -42,6 +43,7 @@ mainDatabase.getInstance().then(async () => {
     surveyController,
     questionController,
     questionOptionController,
+    answerLogController
   ];
 
   // Register all routes
