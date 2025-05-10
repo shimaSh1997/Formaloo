@@ -4,6 +4,7 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -63,6 +64,7 @@ export class QuestionEntity {
   order: number;
 
   @ManyToOne(() => SurveyEntity, (survey) => survey.questions)
+  @JoinColumn()
   survey: SurveyEntity;
 
   // @OneToMany(() => AnswerEntity, (answer) => answer.question)

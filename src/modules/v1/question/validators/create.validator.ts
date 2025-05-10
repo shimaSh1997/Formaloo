@@ -1,5 +1,7 @@
 import * as yup from "yup";
 import { typeOfAnswer } from "../type";
+import { SurveyEntity } from "../../../../modules/v1/surveys/survey.entity";
+import mainDatabase from "../../../../typeorm/mainDatabase";
 
 // Main validation schema
 export const CreateQuestionSchema = yup.object({
@@ -12,7 +14,18 @@ export const CreateQuestionSchema = yup.object({
   is_required: yup.boolean().optional(),
   description: yup.string().optional(),
   order: yup.number().optional(),
-  // surveyId: yup.string().uuid().required(),
+  surveyId: yup
+    .string()
+    .uuid("must be a valid uuid")
+    .required()
+    .test("exists", "survey does not exist", async (val) => {
+      console.log(val)
+      const surveyRepo = (await mainDatabase.getInstance()).getRepository(
+        SurveyEntity
+      );
+      const survey = await surveyRepo.findOneBy({ universalId: val });
+      return !!survey;
+    }),
 
   options: yup
     .array()
@@ -63,7 +76,7 @@ export const CreateQuestionSchema = yup.object({
 
   multipleChoiceConstraint: yup
     .object({
-      maxSelectedOption:yup.number()
+      maxSelectedOption: yup.number(),
     })
     .test(
       "required-if-multiple-choice",
@@ -71,7 +84,7 @@ export const CreateQuestionSchema = yup.object({
       (value, context) => {
         const { answerType } = context.parent;
         if (answerType === typeOfAnswer.MULTIPLE_CHOICE) {
-          console.log(!!(value && Object.keys(value).length));
+          console.log('log in multiple::',!!(value && Object.keys(value).length));
           return !!(value && Object.keys(value).length);
         }
         return true;

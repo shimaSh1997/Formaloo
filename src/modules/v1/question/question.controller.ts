@@ -14,6 +14,7 @@ import { QuestionEntity } from "./question.entity";
 import {
   CreateQuestionSchema,
 } from "./validators/create.validator";
+import { SurveyEntity } from "../surveys/survey.entity";
 
 @Controller("/question")
 export class questionController {

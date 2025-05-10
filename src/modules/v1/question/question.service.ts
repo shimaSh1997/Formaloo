@@ -9,6 +9,7 @@ import { typeOfAnswer } from "./type";
 import { MultipleChoiceConstraintEntity } from "../multipleChoiceConstraint/multipleChoiceConstraint.entity";
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
 import { dataSource } from "../../../typeorm/data-source";
+import { SurveyEntity } from "../surveys/survey.entity";
 
 export class HttpException extends Error {
   constructor(
@@ -58,12 +59,15 @@ export class QuestionService {
         MultipleChoiceConstraintEntity
       );
       const optionRepo = manager.getRepository(QuestionOptionEntity);
+      const survey = await manager
+        .getRepository(SurveyEntity)
+        .findOneBy({ universalId: createQuestion.surveyId });
 
       const { options, ...questionData } = createQuestion;
       console.log("questionData::: ", questionData);
       console.log("options: ", options);
 
-      const question = questionRepo.create(questionData);
+      const question = questionRepo.create({...questionData,survey});
       const savedQuestion = await manager.save(question);
 
       // throw new Error("Simulate failure")
