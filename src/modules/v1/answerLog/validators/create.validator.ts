@@ -4,23 +4,84 @@ import * as yup from "yup";
 
 // Main validation schema
 export const CreateAnswerLogSchema = yup.object({
+  // TODO => add test check from database
+
   questionId: yup
     .string()
     .uuid("must be a valid uuid")
     .required("question id is required"),
 
+  // TODO => add test check from database
+  surveyId: yup
+    .string()
+    .uuid()
+    .required("must be a valid uuid")
+    .required("survey id is required"),
+
   answerText: yup
     .string()
     .optional()
-    .test("have-answer-text", async (val, context) => {
+    .test("validate-answer-text", async (val, context) => {
       console.log(context.parent.questionId);
       const questionRepo = (await mainDatabase.getInstance()).getRepository(
         QuestionEntity
       );
-      console.log(questionRepo)
-    //   const query = await questionRepo.findOne({})
-      
-      return false;
+      const { questionId } = context.parent;
+
+      // console.log(questionRepo);
+      const questionRaw = await questionRepo.findOne({
+        where: { universalId: questionId },
+      });
+      const { answerType } = questionRaw;
+      const isTextAllowed =
+        answerType === "TEXT" ||
+        answerType === "NUMBER" ||
+        answerType === "DATE";
+
+      const isChoiceAllowed =
+        answerType === "SINGLE_CHOICE" || answerType === "MULTIPLE_CHOICE";
+
+      if (isTextAllowed && val === undefined) {
+        return context.createError({
+          message: "Answer text is required for TEXT/NUMBER/DATE questions",
+        });
+      }
+
+      if (isChoiceAllowed && val !== null && val !== undefined) {
+        return context.createError({
+          message:
+            "Answer text must be null for SINGLECHOICE/MULTIPLECHOICE questions",
+        });
+      }
+
+      return true;
+    }),
+
+  answerOptionId: yup
+    .number()
+    .integer()
+    // .uuid("Must be a valid uuid")
+    .nullable()
+    .optional()
+    .test("validate-answer-option", async (val, context) => {
+      const questionRepo = (await mainDatabase.getInstance()).getRepository(
+        QuestionEntity
+      );
+      const { questionId } = context.parent;
+      const questionRaw = await questionRepo.findOne({
+        where: { universalId: questionId },
+      });
+      const { answerType } = questionRaw;
+      const isChoiceAllowed =
+        answerType === "SINGLE_CHOICE" || answerType === "MULTIPLE_CHOICE";
+
+      if (isChoiceAllowed && !val) {
+        return context.createError({
+          message:
+            "Answer option is required for SINGLECHOICE/MULTIPLECHOICE questions",
+        });
+      }
+      return true;
     }),
 });
 

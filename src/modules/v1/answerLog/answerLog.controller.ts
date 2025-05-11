@@ -24,10 +24,28 @@ export class answerLogController {
   @ValidateBody(CreateAnswerLogSchema)
   async createAnswerLog(req: Request, res: Response): Promise<void> {
     try {
-      const body: CreateAnswerLogType = req.body;
-      req.body.creatorId = req.headers?.["x-user-id"].toString();
+      const userId =
+        req.headers?.["x-user-id"] || "a869bf90-c43d-4a7b-9865-c30943e9ff81";
+      const creatorId = typeof userId === "string" ? userId : undefined;
 
-      console.log("body in answerLog::: ", body);
+      if (!creatorId) {
+        return this.httpResponse.badRequest(
+          res,
+          "headerValidation",
+          {
+            header: {
+              "x-user-id": "User ID is required in the request headers.",
+            },
+          },
+          400
+        );
+      }
+      const body: CreateAnswerLogType = {
+        ...req.body,
+        creatorId,
+      };
+
+      // console.log("body in answerLog::: ", body);
       const newAnswerLog = await this.answerLogService.createAnswerLog(body);
       this.httpResponse.created({
         res,

@@ -19,7 +19,7 @@ export const CreateQuestionSchema = yup.object({
     .uuid("must be a valid uuid")
     .required()
     .test("exists", "survey does not exist", async (val) => {
-      console.log(val)
+      console.log(val);
       const surveyRepo = (await mainDatabase.getInstance()).getRepository(
         SurveyEntity
       );
@@ -51,7 +51,7 @@ export const CreateQuestionSchema = yup.object({
         // console.log(context);
         const { answerType } = context.parent;
         if (answerType === typeOfAnswer.TEXT) {
-          return false;
+          return !!(value && Object.keys(value).length);
         }
         return true;
       }
@@ -84,7 +84,10 @@ export const CreateQuestionSchema = yup.object({
       (value, context) => {
         const { answerType } = context.parent;
         if (answerType === typeOfAnswer.MULTIPLE_CHOICE) {
-          console.log('log in multiple::',!!(value && Object.keys(value).length));
+          console.log(
+            "log in multiple::",
+            !!(value && Object.keys(value).length)
+          );
           return !!(value && Object.keys(value).length);
         }
         return true;

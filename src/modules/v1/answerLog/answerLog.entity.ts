@@ -13,6 +13,7 @@ import {
 import { v4 as uuidv4 } from "uuid";
 import { QuestionEntity } from "../question/question.entity";
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
+import { SurveyEntity } from "../surveys/survey.entity";
 @Entity("answer-log")
 export class AnswerLogEntity {
   @PrimaryGeneratedColumn()
@@ -31,7 +32,14 @@ export class AnswerLogEntity {
     length: 36,
     nullable: false,
   })
-  userId: string;
+  creatorId: string;
+
+  @ManyToOne(() => SurveyEntity, (survey) => survey.id, {
+    nullable: false,
+    onDelete: "CASCADE",
+  })
+  @JoinColumn({ name: "surveyId" })
+  survey: SurveyEntity;
 
   @ManyToOne(() => QuestionEntity, (question) => question.id, {
     nullable: false,
