@@ -10,15 +10,9 @@ import { MultipleChoiceConstraintEntity } from "../multipleChoiceConstraint/mult
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
 import { dataSource } from "../../../typeorm/data-source";
 import { SurveyEntity } from "../surveys/survey.entity";
+import { HttpException } from "../../../common/exceptionHandling";
 
-export class HttpException extends Error {
-  constructor(
-    public status: number,
-    public message: string
-  ) {
-    super(message);
-  }
-}
+
 export class QuestionService {
   private questionRepository: any;
   private textConstraintRepository: any;

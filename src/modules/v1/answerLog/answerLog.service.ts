@@ -43,21 +43,40 @@ export class AnswerLogService {
       const question = await this.questionRepository.findOneBy({
         universalId: questionId,
       });
-      const answerOption = await this.answerLogRepository.findOneBy({
-        universalId: answerOptionId,
-      });
 
-      const answerLog = this.answerLogRepository.create({
-        ...createAnswerLog,
-        // surveyId,
-        // questionId,
-        // answerOptionId,
-      });
-      console.log("answerLog::::", answerLog);
-      const save = await this.answerLogRepository.save(answerLog);
-      return save;
+      if (
+        question.answerType === "TEXT" ||
+        question.answerType === "NUMBER" ||
+        question.answerType === "DATE"
+      ) {
+        const answerLogForTextSample = this.answerLogRepository.create({
+          ...createAnswerLog,
+          survey,
+          question,
+        });
+        const save = await this.answerLogRepository.save(
+          answerLogForTextSample
+        );
+        return save;
+      } else {
+        const answerOption = await this.questionOption.findOneBy({
+          id: answerOptionId,
+        });
+        const answerLogForOptionalSample =
+          await this.answerLogRepository.create({
+            ...createAnswerLog,
+            survey,
+            question,
+            answerOption,
+          });
+        const save = await this.answerLogRepository.save(
+          answerLogForOptionalSample
+        );
+        return save;
+      }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      throw new HttpException(400, "Failed to create AnswerLog");
     }
   }
 }

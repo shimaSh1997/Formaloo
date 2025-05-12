@@ -8,13 +8,14 @@ import {
 } from "../../../common/validators";
 import { paginationParamsValidation } from "../../../common/validators/paginationParams.validator";
 import { universalIdInParamsValidate } from "../../../common/validators/getByUniversalId.validator";
-import { HttpException, QuestionService } from "./question.service";
+import {QuestionService } from "./question.service";
 import { CreateQuestionDto, CreateQuestionType } from "./dtos/create.dto";
 import { QuestionEntity } from "./question.entity";
 import {
   CreateQuestionSchema,
 } from "./validators/create.validator";
 import { SurveyEntity } from "../surveys/survey.entity";
+import { HttpException } from "../../../common/exceptionHandling";
 
 @Controller("/question")
 export class questionController {
