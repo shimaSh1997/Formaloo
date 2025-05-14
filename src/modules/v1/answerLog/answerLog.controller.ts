@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { Controller, Get, Param, Post } from "../../../common/decorators";
 import { HttpResponse } from "../../../common/HttpResponse";
 
-import { AnswerLogService } from "./answerLog.service";
+import { AnswerLogService, HttpException } from "./answerLog.service";
 import { CreateAnswerLogDto, CreateAnswerLogType } from "./dtos/create.dto";
 import { AnswerLogEntity } from "./answerLog.entity";
 import { CreateAnswerLogSchema } from "./validators/create.validator";
@@ -52,6 +52,13 @@ export class answerLogController {
         data: newAnswerLog,
       });
     } catch (error) {
+      if (error instanceof HttpException) {
+        return this.httpResponse.internalServerError({
+          res,
+          message: error.message,
+          status: error.status,
+        });
+      }
       console.log(error);
       this.httpResponse.internalServerError({
         res,

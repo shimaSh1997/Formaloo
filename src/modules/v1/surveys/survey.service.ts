@@ -3,11 +3,14 @@ import { SurveyEntity } from "./survey.entity";
 import { CreateSurveyType } from "./dtos/create.dto";
 import { IPaginationAndData } from "../../../common/pagination";
 import { QueryGenerator } from "../../../common/processQueryParams";
+import { Repository } from "typeorm";
 
 export class SurveyService {
-  private surveyRepository: any;
+  private surveyRepository: Repository<SurveyEntity>;
 
   constructor() {
+    this.surveyRepository = null as unknown as Repository<SurveyEntity>;
+
     this.initializeRepository();
   }
 
@@ -43,5 +46,24 @@ export class SurveyService {
     return this.surveyRepository.findOne({
       where: { universalId: universalId },
     });
+  }
+
+  async findQuestionOptionsBySurveyId(
+    surveyId: string
+  ): Promise<SurveyEntity | null> {
+    const survey = await this.surveyRepository
+      .createQueryBuilder("survey")
+      .leftJoinAndSelect("survey.questions", "question")
+      .leftJoinAndSelect("question.options", "option")
+      
+      .where({ universalId: surveyId })
+      .getOne();
+    console.log(survey);
+    // const survey = await this.surveyRepository.findOne({
+    //   where: { universalId: surveyId },
+    //   relations: ["questions", "questions.options"],
+    // });
+
+    return survey;
   }
 }

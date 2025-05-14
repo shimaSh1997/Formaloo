@@ -8,6 +8,7 @@ import { ValidateParams, ValidateQuery } from "../../../common/validators";
 import { paginationParamsValidation } from "../../../common/validators/paginationParams.validator";
 import { universalIdInParamsValidate } from "../../../common/validators/getByUniversalId.validator";
 import { GetSurveyDto } from "./dtos/get.dto";
+import { surveyIdParamsValidate } from "./validators/getBySurveyId.validator";
 
 @Controller("/survey")
 export class surveyController {
@@ -86,6 +87,40 @@ export class surveyController {
       }
     } catch (error) {
       console.log(error);
+      this.httpResponse.internalServerError({
+        res,
+      });
+    }
+  }
+
+  @Get(
+    "/:surveyId/get-question-by-option",
+    "Get questions with options that belong to them by surveyId",
+    GetSurveyDto,
+    null
+  )
+  @ValidateParams(surveyIdParamsValidate)
+  async getQuestionOptionsBySurveyId(
+    req: Request,
+    res: Response
+  ): Promise<void> {
+    try {
+      const questionAnswerResult =
+        await this.surveyService.findQuestionOptionsBySurveyId(
+          req.params.surveyId
+        );
+      if (questionAnswerResult) {
+        this.httpResponse.founded({
+          res,
+          data: questionAnswerResult,
+        });
+      } else {
+        this.httpResponse.notFound({
+          res,
+          data: null,
+        });
+      }
+    } catch (error) {
       this.httpResponse.internalServerError({
         res,
       });

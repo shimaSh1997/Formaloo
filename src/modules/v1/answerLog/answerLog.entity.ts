@@ -9,7 +9,7 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from "typeorm";
+} from "typeorm"
 import { v4 as uuidv4 } from "uuid";
 import { QuestionEntity } from "../question/question.entity";
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
