@@ -94,13 +94,13 @@ export class surveyController {
   }
 
   @Get(
-    "/:surveyId/get-question-by-option",
-    "Get questions with options that belong to them by surveyId",
+    "/:surveyId/get-question-by-option-answers",
+    "Get questions with options & answers that belong to them by surveyId",
     GetSurveyDto,
     null
   )
   @ValidateParams(surveyIdParamsValidate)
-  async getQuestionOptionsBySurveyId(
+  async getQuestionOptionsAnswersBySurveyId(
     req: Request,
     res: Response
   ): Promise<void> {

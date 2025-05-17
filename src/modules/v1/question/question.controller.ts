@@ -79,8 +79,7 @@ export class questionController {
       if (error instanceof HttpException) {
         return this.httpResponse.internalServerError({
           res,
-          message: error.message,
-          status: error.status,
+          message: error.message
         });
       }
       return this.httpResponse.internalServerError({

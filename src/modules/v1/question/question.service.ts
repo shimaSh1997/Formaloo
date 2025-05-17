@@ -125,7 +125,7 @@ export class QuestionService {
       return { data, total };
     } catch (error) {
       console.error(error);
-      throw new HttpException(400, "Failed to fetch questions");
+      throw new HttpException("Failed to fetch questions");
     }
   }
 

@@ -2,11 +2,12 @@ import { Request, Response } from "express";
 import { Controller, Get, Param, Post } from "../../../common/decorators";
 import { HttpResponse } from "../../../common/HttpResponse";
 
-import { AnswerLogService, HttpException } from "./answerLog.service";
+import { AnswerLogService } from "./answerLog.service";
 import { CreateAnswerLogDto, CreateAnswerLogType } from "./dtos/create.dto";
 import { AnswerLogEntity } from "./answerLog.entity";
 import { CreateAnswerLogSchema } from "./validators/create.validator";
 import { ValidateBody } from "../../../common/validators";
+import { HttpException } from "../../../common/exceptionHandling";
 
 @Controller("/answer-log")
 export class answerLogController {
@@ -55,8 +56,7 @@ export class answerLogController {
       if (error instanceof HttpException) {
         return this.httpResponse.internalServerError({
           res,
-          message: error.message,
-          status: error.status,
+          message: error.message
         });
       }
       console.log(error);

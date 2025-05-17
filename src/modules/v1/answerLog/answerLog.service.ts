@@ -1,3 +1,4 @@
+import { HttpException } from "../../../common/exceptionHandling";
 import mainDatabase from "../../../typeorm/mainDatabase";
 import { QuestionEntity } from "../question/question.entity";
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
@@ -5,14 +6,6 @@ import { SurveyEntity } from "../surveys/survey.entity";
 import { AnswerLogEntity } from "./answerLog.entity";
 import { CreateAnswerLogType } from "./dtos/create.dto";
 
-export class HttpException extends Error {
-  constructor(
-    public status: number,
-    public message: string
-  ) {
-    super(message);
-  }
-}
 export class AnswerLogService {
   private answerLogRepository: any;
   private surveyRepository: any;
@@ -76,7 +69,7 @@ export class AnswerLogService {
       }
     } catch (error) {
       console.error(error);
-      throw new HttpException(400, "Failed to create AnswerLog");
+      throw new HttpException("Failed to create AnswerLog");
     }
   }
 }
