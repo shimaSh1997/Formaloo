@@ -4,7 +4,7 @@
   "main": "index.js",
   "scripts": {
     "prepare": "husky",
-    "start": "NODE_ENV=development nodemon src/main.ts --host 0.0.0:8000",
+    "start": "NODE_ENV=development nodemon src/main.ts --host 0.0.0.0:3000",
     "typeorm": "typeorm-ts-node-commonjs",
     "test": "jest",
     "lint": "eslint . --ext .js,.ts --fix",

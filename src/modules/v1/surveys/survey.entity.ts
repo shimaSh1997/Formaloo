@@ -57,9 +57,6 @@ export class SurveyEntity {
   @OneToMany(() => QuestionEntity, (question) => question.survey)
   questions: QuestionEntity[];
 
-  // todo
-  @OneToMany(() => AnswerLogEntity, (answerLog) => answerLog.survey)
-  answerLogs: AnswerLogEntity[];
 
   @CreateDateColumn({
     type: "datetime",

@@ -6,7 +6,7 @@ type ValidationSchema = yup.ObjectSchema<any>;
 
 export function extractSwaggerParamsFromYup(
   description: yup.SchemaDescription,
-  location: "query" | "path" | "body" = "query"
+  location: "query" | "path" | "body" | "header" = "query"
 ) {
   const swaggerParams: any[] = [];
 
@@ -156,9 +156,10 @@ export function ValidateParams(schema: ValidationSchema) {
     };
 
     const desc = schema.describe();
-	if (!target.constructor.paramMeta) target.constructor.paramMeta = {}; // Make sure it's on the constructor
+    if (!target.constructor.paramMeta) target.constructor.paramMeta = {}; // Make sure it's on the constructor
 
-    if (!target.constructor.paramMeta[propertyKey]) target.constructor.paramMeta[propertyKey] = [];
+    if (!target.constructor.paramMeta[propertyKey])
+      target.constructor.paramMeta[propertyKey] = [];
 
     if (!target.paramMeta) target.paramMeta = {};
     if (!target.paramMeta[propertyKey]) target.paramMeta[propertyKey] = [];
@@ -240,6 +241,20 @@ export function ValidateHeaders(schema: ValidationSchema) {
     propertyKey: string,
     descriptor: PropertyDescriptor
   ) {
+    const description = schema.describe();
+    const swaggerParams = extractSwaggerParamsFromYup(description, "header");
+    if (!target.constructor.headerMeta) target.constructor.headerMeta = {}; 
+
+    if (!target.constructor.headerMeta[propertyKey])
+      target.constructor.headerMeta[propertyKey] = [];
+
+    if (!target.headerMeta) target.headerMeta = {};
+    if (!target.headerMeta[propertyKey]) target.headerMeta[propertyKey] = [];
+
+
+    target.constructor.headerMeta = target.constructor.headerMeta || {};
+    target.constructor.headerMeta[propertyKey] = swaggerParams;
+
     const originalMethod = descriptor.value;
 
     descriptor.value = async function (

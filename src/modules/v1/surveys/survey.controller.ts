@@ -4,11 +4,12 @@ import { HttpResponse } from "../../../common/HttpResponse";
 import { SurveyService } from "./survey.service";
 import { CreateSurveyDto } from "./dtos/create.dto";
 import { SurveyEntity } from "./survey.entity";
-import { ValidateParams, ValidateQuery } from "../../../common/validators";
+import { ValidateHeaders, ValidateParams, ValidateQuery } from "../../../common/validators";
 import { paginationParamsValidation } from "../../../common/validators/paginationParams.validator";
 import { universalIdInParamsValidate } from "../../../common/validators/getByUniversalId.validator";
 import { GetSurveyDto } from "./dtos/get.dto";
 import { surveyIdParamsValidate } from "./validators/getBySurveyId.validator";
+import { userIdValidate } from "./validators/header.validator";
 
 @Controller("/survey")
 export class surveyController {
@@ -24,9 +25,11 @@ export class surveyController {
 
   @Post("", "Create a new survey", CreateSurveyDto, SurveyEntity)
   // @ValidateBody(createFlowSchema)
+  // @ValidateHeaders(userIdValidate)
   async createSurvey(req: Request, res: Response): Promise<void> {
     try {
-      // req.body.creatorId = req.headers?.['x-user-id'].toString();
+      console.log(req.headers?.['x-user-id'].toString())
+      // req.body.userId = req.headers?.['x-user-id'].toString();
       const newServey = await this.surveyService.createSurvey(req.body);
       this.httpResponse.created({
         res,

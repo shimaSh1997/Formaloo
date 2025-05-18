@@ -28,7 +28,7 @@ export const routesDoc = {
     },
     servers: [
       {
-        url: `http://${process.env.APP_IP || "localhost"}:${process.env.APP_PORT || 3017}`,
+        url: `http://${process.env.APP_IP || "192.168.5.126"}:${process.env.APP_PORT || 3017}`,
         description: "Development server",
       },
     ],
@@ -84,13 +84,16 @@ export function registerRoutes(app: Express) {
       const swaggerParams =
         controllerInstance.paramMeta?.[route.propertyKey] || [];
 
-        const queryParams =
+      const queryParams =
         controllerInstance.constructor.queryMeta?.[route.propertyKey] || [];
-      
+
       const paramParams =
         controllerInstance.constructor.paramMeta?.[route.propertyKey] || [];
 
-      const parameters = [...queryParams, ...paramParams];
+      const headerParams =
+        controllerInstance.constructor.headerMeta?.[route.propertyKey] || [];
+
+      const parameters = [...queryParams, ...paramParams, ...headerParams];
       // console.dir(parameters, { depth: null });
 
       routesDoc.swagger.paths[swaggerPath] = {

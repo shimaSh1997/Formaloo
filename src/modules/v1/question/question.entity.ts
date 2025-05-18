@@ -18,6 +18,7 @@ import { typeOfAnswer } from "./type";
 import { TextConstraintEntity } from "../textConstraint/textConstraint.entity";
 import { NumberConstraintEntity } from "../numberConstraint/numberConstraint.entity";
 import { MultipleChoiceConstraintEntity } from "../multipleChoiceConstraint/multipleChoiceConstraint.entity";
+import { AnswerLogEntity } from "../answerLog/answerLog.entity";
 
 @Entity("question")
 export class QuestionEntity {
@@ -67,8 +68,8 @@ export class QuestionEntity {
   @JoinColumn()
   survey: SurveyEntity;
 
-  // @OneToMany(() => AnswerEntity, (answer) => answer.question)
-  // answers: AnswerEntity[];
+  @OneToMany(() => AnswerLogEntity, (answer) => answer.question)
+  answerLogs: AnswerLogEntity[];
 
   @OneToMany(() => QuestionOptionEntity, (option) => option.question)
   options: QuestionOptionEntity[];

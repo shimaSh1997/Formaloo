@@ -55,7 +55,7 @@ export class SurveyService {
       .createQueryBuilder("survey")
       .leftJoinAndSelect("survey.questions", "question")
       .leftJoinAndSelect("question.options", "option")
-      .leftJoinAndSelect("survey.answerLogs", "answerLog")
+      .leftJoinAndSelect("question.answerLogs", "answerLog")
       .leftJoinAndSelect("answerLog.answerOption","answerOption")
       .where({ universalId: surveyId })
       .getOne();
@@ -64,7 +64,6 @@ export class SurveyService {
     //   where: { universalId: surveyId },
     //   relations: ["questions", "questions.options"],
     // });
-
     return survey;
   }
 }

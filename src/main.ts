@@ -32,8 +32,15 @@ const corsOptions = {
 
   credentials: true,
 };
+// const corsOptions = {
+//   origin: "*",
+//   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+//   allowedHeaders: ["Content-Type", "Authorization"],
+//   credentials: false,
+// };
 
 app.use(cors(corsOptions));
+// app.options("*", cors(corsOptions)); // handle preflight globally
 app.use(bodyParser.json());
 
 mainDatabase.getInstance().then(async () => {
@@ -43,7 +50,7 @@ mainDatabase.getInstance().then(async () => {
     surveyController,
     questionController,
     questionOptionController,
-    answerLogController
+    answerLogController,
   ];
 
   // Register all routes
@@ -60,7 +67,7 @@ mainDatabase.getInstance().then(async () => {
   // Swagger UI in development
   if (process.env.NODE_ENV === "development") {
     app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(routesDoc.swagger));
-    console.log(`Swagger is running at http://localhost:${port}/api-docs`);
+    console.log(`Swagger is running at http://192.168.5.126:${port}/api-docs`);
   }
 });
 
