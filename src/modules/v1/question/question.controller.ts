@@ -1,13 +1,13 @@
 import { Request, Response } from "express";
-import { Controller, Get, Param, Post } from "../../../common/decorators";
-import { HttpResponse } from "../../../common/HttpResponse";
+import { Controller, Get, Param, Post } from "../../../core/decorators";
+import { HttpResponse } from "../../../core/HttpResponse";
 import {
   ValidateBody,
   ValidateParams,
   ValidateQuery,
-} from "../../../common/validators";
-import { paginationParamsValidation } from "../../../common/validators/paginationParams.validator";
-import { universalIdInParamsValidate } from "../../../common/validators/getByUniversalId.validator";
+} from "../../../core/validators";
+import { paginationParamsValidation } from "../../../core/validators/paginationParams.validator";
+import { universalIdInParamsValidate } from "../../../core/validators/getByUniversalId.validator";
 import {QuestionService } from "./question.service";
 import { CreateQuestionDto, CreateQuestionType } from "./dtos/create.dto";
 import { QuestionEntity } from "./question.entity";
@@ -15,7 +15,7 @@ import {
   CreateQuestionSchema,
 } from "./validators/create.validator";
 import { SurveyEntity } from "../surveys/survey.entity";
-import { HttpException } from "../../../common/exceptionHandling";
+import { IoException } from "../../../core/exceptionHandling";
 
 @Controller("/question")
 export class questionController {
@@ -76,7 +76,7 @@ export class questionController {
         });
       }
     } catch (error) {
-      if (error instanceof HttpException) {
+      if (error instanceof IoException) {
         return this.httpResponse.internalServerError({
           res,
           message: error.message

@@ -1,6 +1,6 @@
 import mainDatabase from "../../../typeorm/mainDatabase";
-import { IPaginationAndData } from "../../../common/pagination";
-import { QueryGenerator } from "../../../common/processQueryParams";
+import { IPaginationAndData } from "../../../core/pagination";
+import { QueryGenerator } from "../../../core/processQueryParams";
 import { QuestionEntity } from "./question.entity";
 import { CreateQuestionType } from "./dtos/create.dto";
 import { TextConstraintEntity } from "../textConstraint/textConstraint.entity";
@@ -10,7 +10,7 @@ import { MultipleChoiceConstraintEntity } from "../multipleChoiceConstraint/mult
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
 import { dataSource } from "../../../typeorm/data-source";
 import { SurveyEntity } from "../surveys/survey.entity";
-import { HttpException } from "../../../common/exceptionHandling";
+import { IoException } from "../../../core/exceptionHandling";
 
 
 export class QuestionService {
@@ -125,7 +125,7 @@ export class QuestionService {
       return { data, total };
     } catch (error) {
       console.error(error);
-      throw new HttpException("Failed to fetch questions");
+      throw new IoException("Failed to fetch questions");
     }
   }
 

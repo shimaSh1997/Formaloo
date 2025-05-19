@@ -33,6 +33,13 @@ export class SurveyEntity {
   title: string;
 
   @Column({
+    type: "datetime",
+    nullable: false,
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  endDate: Date;
+
+  @Column({
     type: "varchar",
     enum: typeOfSurvey,
     nullable: false,

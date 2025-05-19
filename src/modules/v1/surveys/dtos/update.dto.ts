@@ -1,12 +1,14 @@
-// import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
-// import { UserEntity } from 'modules/v1/user/user.entity';
-// import { CommentTypeEnum } from '../type';
-// import { FlowEntity } from '../flow.entity';
+import * as yup from "yup";
+import { typeOfSurvey } from "../type";
 
-// export class UpdateCommentDto {
-// 	@IsString()
-// 	@IsNotEmpty()
-// 	content: string;
+export const UpdateSurveyDto = yup.object({
+  title: yup.string().optional(),
+  type: yup
+    .string()
+    .oneOf(Object.values(typeOfSurvey), "Invalid survey type")
+    .optional(),
+  department: yup.string().optional(),
+  url: yup.string().optional(),
+});
 
-
-// }
+export type UpdateSurveyType = yup.InferType<typeof UpdateSurveyDto>;

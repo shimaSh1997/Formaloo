@@ -1,4 +1,4 @@
-import { HttpException } from "../../../common/exceptionHandling";
+import { IoException } from "../../../core/exceptionHandling";
 import mainDatabase from "../../../typeorm/mainDatabase";
 import { QuestionEntity } from "../question/question.entity";
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
@@ -69,7 +69,7 @@ export class AnswerLogService {
       }
     } catch (error) {
       console.error(error);
-      throw new HttpException("Failed to create AnswerLog");
+      throw new IoException("Failed to create AnswerLog");
     }
   }
 }

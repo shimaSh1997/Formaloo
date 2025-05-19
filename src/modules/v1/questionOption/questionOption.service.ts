@@ -1,5 +1,5 @@
 import mainDatabase from "../../../typeorm/mainDatabase";
-import { IPaginationAndData } from "../../../common/pagination";
+import { IPaginationAndData } from "../../../core/pagination";
 import { QuestionOptionEntity } from "./questionOption.entity";
 import { CreateQuestionOptionType } from "./dtos/create.dto";
 

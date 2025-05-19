@@ -1,9 +1,10 @@
 import mainDatabase from "../../../typeorm/mainDatabase";
 import { SurveyEntity } from "./survey.entity";
 import { CreateSurveyType } from "./dtos/create.dto";
-import { IPaginationAndData } from "../../../common/pagination";
-import { QueryGenerator } from "../../../common/processQueryParams";
+import { IPaginationAndData } from "../../../core/pagination";
+import { QueryGenerator } from "../../../core/processQueryParams";
 import { Repository } from "typeorm";
+import { IoException } from "../../../core/exceptionHandling";
 
 export class SurveyService {
   private surveyRepository: Repository<SurveyEntity>;
@@ -20,9 +21,14 @@ export class SurveyService {
   }
 
   async createSurvey(createSurvey: CreateSurveyType): Promise<SurveyEntity> {
-    const survey = this.surveyRepository.create(createSurvey);
-    const save = await this.surveyRepository.save(survey);
-    return save;
+    try {
+      const survey = this.surveyRepository.create(createSurvey);
+      const save = await this.surveyRepository.save(survey);
+      return save;
+    } catch (error) {
+      console.log(error);
+      throw new IoException("Failed to update survey");
+    }
   }
 
   async findAllSurveys(
@@ -56,7 +62,7 @@ export class SurveyService {
       .leftJoinAndSelect("survey.questions", "question")
       .leftJoinAndSelect("question.options", "option")
       .leftJoinAndSelect("question.answerLogs", "answerLog")
-      .leftJoinAndSelect("answerLog.answerOption","answerOption")
+      .leftJoinAndSelect("answerLog.answerOption", "answerOption")
       .where({ universalId: surveyId })
       .getOne();
     console.log(survey);
@@ -65,5 +71,23 @@ export class SurveyService {
     //   relations: ["questions", "questions.options"],
     // });
     return survey;
+  }
+
+  async updateSurveyByUniversalId(surveyId: string, updatedData) {
+    try {
+      const surveyToUpdate = await this.findSurveyByUniversalId(surveyId);
+      for (const key in updatedData) {
+        if (key === "universalId") continue;
+        if (key === "createdAt" || key === "updatedAt") continue;
+        if (updatedData[key] !== undefined) {
+          surveyToUpdate[key] = updatedData[key];
+        }
+      }
+      const saveSurveyUpdate = await this.surveyRepository.save(surveyToUpdate);
+      return saveSurveyUpdate;
+    } catch (error) {
+      console.log(error);
+      throw new IoException("Failed to update survey");
+    }
   }
 }

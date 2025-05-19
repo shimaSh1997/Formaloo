@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
-import { Controller, Get, Param, Post } from "../../../common/decorators";
-import { HttpResponse } from "../../../common/HttpResponse";
+import { Controller, Get, Param, Post } from "../../../core/decorators";
+import { HttpResponse } from "../../../core/HttpResponse";
 import { QuestionOptionEntity } from "./questionOption.entity";
 import { QuestionOptionService } from "./questionOption.service";
 import { CreateQuestionOptionDto } from "./dtos/create.dto";

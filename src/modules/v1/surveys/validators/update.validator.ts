@@ -1,8 +1,13 @@
-import * as Yup from 'yup';
+import * as yup from "yup";
+import { typeOfSurvey } from "../type";
 
-export const updateCommentSchema = Yup.object().shape({
-	content: Yup.string()
-		.required('Text is required')
-		.max(500, 'test must be at most 500 characters'),
-	
+export const patchSurveyValidator = yup.object().shape({
+  title: yup.string().optional(),
+  type: yup
+    .string()
+    .oneOf(Object.values(typeOfSurvey), "Invalid survey type")
+    .optional(),
+  department: yup.string().optional(),
+  endDate: yup.date().optional(),
+  url: yup.string().optional(),
 });

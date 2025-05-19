@@ -1,13 +1,13 @@
 import { Request, Response } from "express";
-import { Controller, Get, Param, Post } from "../../../common/decorators";
-import { HttpResponse } from "../../../common/HttpResponse";
+import { Controller, Get, Param, Post } from "../../../core/decorators";
+import { HttpResponse } from "../../../core/HttpResponse";
 
 import { AnswerLogService } from "./answerLog.service";
 import { CreateAnswerLogDto, CreateAnswerLogType } from "./dtos/create.dto";
 import { AnswerLogEntity } from "./answerLog.entity";
 import { CreateAnswerLogSchema } from "./validators/create.validator";
-import { ValidateBody } from "../../../common/validators";
-import { HttpException } from "../../../common/exceptionHandling";
+import { ValidateBody } from "../../../core/validators";
+import { IoException } from "../../../core/exceptionHandling";
 
 @Controller("/answer-log")
 export class answerLogController {
@@ -53,7 +53,7 @@ export class answerLogController {
         data: newAnswerLog,
       });
     } catch (error) {
-      if (error instanceof HttpException) {
+      if (error instanceof IoException) {
         return this.httpResponse.internalServerError({
           res,
           message: error.message
@@ -94,7 +94,7 @@ export class answerLogController {
   //         });
   //       }
   //     } catch (error) {
-  //       if (error instanceof HttpException) {
+  //       if (error instanceof IoException) {
   //         return this.httpResponse.internalServerError({
   //           res,
   //           message: error.message,

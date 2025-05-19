@@ -1,4 +1,4 @@
-export class HttpException extends Error {
+export class IoException extends Error {
   constructor(
     public message: string
   ) {

@@ -7,7 +7,7 @@ import bodyParser from "body-parser";
 import swaggerUi from "swagger-ui-express";
 import * as process from "node:process";
 import mainDatabase from "./typeorm/mainDatabase";
-import { registerRoutes, routesDoc } from "./common/registerRoutes";
+import { registerRoutes, routesDoc } from "./core/registerRoutes";
 import { surveyController } from "./modules/v1/surveys/survey.controller";
 import { questionController } from "./modules/v1/question/question.controller";
 import { questionOptionController } from "./modules/v1/questionOption/questionOption.controller";

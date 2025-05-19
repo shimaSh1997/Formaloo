@@ -2,7 +2,7 @@ import "reflect-metadata";
 import { getMetadataStorage } from "class-validator";
 import { Request, Response, NextFunction } from "express";
 
-type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
+type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
 type RouteHandler = (...args: any[]) => any;
 
 export interface RouteMetadata {
@@ -56,6 +56,7 @@ export const Get = createHttpDecorator("GET");
 export const Post = createHttpDecorator("POST");
 export const Put = createHttpDecorator("PUT");
 export const Delete = createHttpDecorator("DELETE");
+export const Patch = createHttpDecorator("PATCH");
 
 // Define types for parameter handlers
 export type ParamHandler<T = string> = (req: Request) => T;
