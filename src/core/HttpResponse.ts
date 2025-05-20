@@ -160,7 +160,7 @@ export class HttpResponse {
       message: payload.message || "An error occurred",
       err: payload.err,
       code: payload.code,
-      status: payload.status || 500,
+      status: payload.status || 400,
       internalServerError: true,
     };
     this.sendResponse(payload.res, response);

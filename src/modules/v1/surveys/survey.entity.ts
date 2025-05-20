@@ -54,12 +54,12 @@ export class SurveyEntity {
   })
   department: string;
 
-  @Column({
-    type: "nvarchar",
-    length: 150,
-    nullable: false,
-  })
-  url: string;
+  // @Column({
+  //   type: "nvarchar",
+  //   length: 150,
+  //   nullable: false,
+  // })
+  // url: string;
 
   @OneToMany(() => QuestionEntity, (question) => question.survey)
   questions: QuestionEntity[];

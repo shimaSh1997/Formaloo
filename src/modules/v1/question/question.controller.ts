@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { Controller, Get, Param, Post } from "../../../core/decorators";
+import { Controller, Get, Post } from "../../../core/decorators";
 import { HttpResponse } from "../../../core/HttpResponse";
 import {
   ValidateBody,
@@ -7,15 +7,11 @@ import {
   ValidateQuery,
 } from "../../../core/validators";
 import { paginationParamsValidation } from "../../../core/validators/paginationParams.validator";
-import { universalIdInParamsValidate } from "../../../core/validators/getByUniversalId.validator";
-import {QuestionService } from "./question.service";
+import { QuestionService } from "./question.service";
 import { CreateQuestionDto, CreateQuestionType } from "./dtos/create.dto";
 import { QuestionEntity } from "./question.entity";
-import {
-  CreateQuestionSchema,
-} from "./validators/create.validator";
-import { SurveyEntity } from "../surveys/survey.entity";
-import { IoException } from "../../../core/exceptionHandling";
+import { CreateQuestionSchema } from "./validators/create.validator";
+import { questionIdInParamsValidate } from "./validators/params.validator";
 
 @Controller("/question")
 export class questionController {
@@ -54,58 +50,51 @@ export class questionController {
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 10;
     try {
-      const { data, total } = await this.questionService.findAllQuestions(
-        page,
-        limit
-      );
-      if (data.length) {
-        return this.httpResponse.founded({
+      const result = await this.questionService.findAllQuestions(page, limit);
+      if (!result.success) {
+        this.httpResponse.internalServerError({
           res,
-          data: data,
-          pagination: {
-            page: page,
-            limit: limit,
-            items: total,
-            pages: Math.ceil(total / limit),
-          },
+          message: result.message,
+          err: result.err,
+          code: result.code,
+          status: result.status,
         });
-      } else {
-        return this.httpResponse.notFound({
-          res,
-          data: [],
-        });
+        return;
       }
-    } catch (error) {
-      if (error instanceof IoException) {
-        return this.httpResponse.internalServerError({
-          res,
-          message: error.message
-        });
-      }
-      return this.httpResponse.internalServerError({
+      this.httpResponse.founded({
         res,
-        message: "An unexpected error occurred",
-        status: 400,
+        data: result.data,
+        pagination: result.pagination,
+        message: result.message,
+      });
+    } catch (error) {
+      console.log(error);
+      this.httpResponse.internalServerError({
+        res,
       });
     }
   }
 
   @Get("/:universalId", "Get one question", null, null)
-  @ValidateParams(universalIdInParamsValidate)
+  @ValidateParams(questionIdInParamsValidate)
   async getQuestion(req: Request, res: Response): Promise<void> {
     try {
-      const question = await this.questionService.findQuestionByUniversalId(
+      const result = await this.questionService.findQuestionByUniversalId(
         req.params.universalId
       );
-      if (question) {
+      if (!result.success) {
+        this.httpResponse.internalServerError({
+          res,
+          message: result.message,
+          err: result.err,
+          code: result.code,
+          status: result.status,
+        });
+        return;
+      } else {
         this.httpResponse.item({
           res,
-          data: question,
-        });
-      } else {
-        this.httpResponse.notFound({
-          res,
-          data: null,
+          data: result.data,
         });
       }
     } catch (error) {

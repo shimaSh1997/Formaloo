@@ -5,6 +5,11 @@ import { IPaginationAndData } from "../../../core/pagination";
 import { QueryGenerator } from "../../../core/processQueryParams";
 import { Repository } from "typeorm";
 import { IoException } from "../../../core/exceptionHandling";
+import {
+  GInsertRespModel,
+  GItemRespModel,
+  GItemsRespModel,
+} from "core/global-DTO/response.dto";
 
 export class SurveyService {
   private surveyRepository: Repository<SurveyEntity>;
@@ -20,38 +25,93 @@ export class SurveyService {
     this.surveyRepository = dbInstance.getRepository(SurveyEntity);
   }
 
-  async createSurvey(createSurvey: CreateSurveyType): Promise<SurveyEntity> {
+  async createSurvey(
+    createSurvey: CreateSurveyType
+  ): Promise<GInsertRespModel<SurveyEntity>> {
     try {
       const survey = this.surveyRepository.create(createSurvey);
-      const save = await this.surveyRepository.save(survey);
-      return save;
+      const savedSurvey = await this.surveyRepository.save(survey);
+      return {
+        data: savedSurvey,
+        created: true,
+        success: true,
+        // message: "Survey created successfully", optional
+      };
     } catch (error) {
-      console.log(error);
-      throw new IoException("Failed to update survey");
+      console.error("Error creating survey:", error);
+
+      return {
+        data: {},
+        created: false,
+        success: false,
+        err:
+          error instanceof Error ? error.message : "Database operation failed",
+        code: "SURVEY_CREATE_ERROR",
+        status: 500,
+        message: "Failed to create survey",
+      };
     }
   }
 
   async findAllSurveys(
-    queryParams: Record<string, string>
-  ): Promise<IPaginationAndData<SurveyEntity[]>> {
-    const typeormQuery = this.surveyRepository.createQueryBuilder("survey");
+    page: number = 1,
+    limit: number = 10
+  ): Promise<GItemsRespModel<SurveyEntity>> {
+    try {
+      //for test catch error
+      // throw new Error("Mocked DB error");
 
-    const queryGenerator = new QueryGenerator<SurveyEntity>({
-      typeormQuery,
-      queryParams,
-      entity: this.surveyRepository,
-      alias: "survey",
-    });
-    const result = await queryGenerator.createFinalResult();
-    return result;
+      const [data, total] = await this.surveyRepository.findAndCount({
+        skip: (page - 1) * limit,
+        take: limit,
+      });
+      const pages = Math.ceil(total / limit);
+
+      return {
+        data,
+        success: true,
+        message: "Surveys retrieved successfully",
+        pagination: {
+          page,
+          limit,
+          items: total,
+          pages,
+        },
+      };
+    } catch (error) {
+      // console.error("Error fetching surveys:", error);
+      return {
+        data: [],
+        success: false,
+        message: "Failed to fetch surveys",
+        err: error instanceof Error ? error.message : "Database error",
+        code: "SURVEYS_FETCH_ERROR",
+      };
+    }
   }
 
   async findSurveyByUniversalId(
     universalId: string
-  ): Promise<SurveyEntity | null> {
-    return this.surveyRepository.findOne({
-      where: { universalId: universalId },
-    });
+  ): Promise<GItemRespModel<SurveyEntity | null>> {
+    try {
+      const survey = await this.surveyRepository.findOne({
+        where: { universalId: universalId },
+      });
+      return {
+        data: survey,
+        success: true,
+        message: "Survey retrieved successfully",
+      };
+    } catch (error) {
+      // console.error("Error fetching surveys:", error);
+      return {
+        data: [],
+        success: false,
+        // message: "Failed to fetch survey",
+        err: error instanceof Error ? error.message : "Database error",
+        code: "SURVEY_FETCH_ERROR",
+      };
+    }
   }
 
   async findQuestionOptionsBySurveyId(
@@ -73,21 +133,21 @@ export class SurveyService {
     return survey;
   }
 
-  async updateSurveyByUniversalId(surveyId: string, updatedData) {
-    try {
-      const surveyToUpdate = await this.findSurveyByUniversalId(surveyId);
-      for (const key in updatedData) {
-        if (key === "universalId") continue;
-        if (key === "createdAt" || key === "updatedAt") continue;
-        if (updatedData[key] !== undefined) {
-          surveyToUpdate[key] = updatedData[key];
-        }
-      }
-      const saveSurveyUpdate = await this.surveyRepository.save(surveyToUpdate);
-      return saveSurveyUpdate;
-    } catch (error) {
-      console.log(error);
-      throw new IoException("Failed to update survey");
-    }
-  }
+  //   async updateSurveyByUniversalId(surveyId: string, updatedData) {
+  //     try {
+  //       const surveyToUpdate = await this.findSurveyByUniversalId(surveyId);
+  //       for (const key in updatedData) {
+  //         if (key === "universalId") continue;
+  //         if (key === "createdAt" || key === "updatedAt") continue;
+  //         if (updatedData[key] !== undefined) {
+  //           surveyToUpdate[key] = updatedData[key];
+  //         }
+  //       }
+  //       const saveSurveyUpdate = await this.surveyRepository.save(surveyToUpdate);
+  //       return saveSurveyUpdate;
+  //     } catch (error) {
+  //       console.log(error);
+  //       throw new IoException("Failed to update survey");
+  //     }
+  //   }
 }

@@ -10,7 +10,7 @@ export const CreateSurveySchema = yup.object({
     .required(),
   department: yup.string().required(),
   endDate: yup.date().required("Date is required"),
-  url: yup.string().required(),
+  // url: yup.string().required(),
 });
 
 export type CreateSurveyDto = yup.InferType<typeof CreateSurveySchema>;

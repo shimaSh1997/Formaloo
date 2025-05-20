@@ -11,7 +11,7 @@ import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
 import { dataSource } from "../../../typeorm/data-source";
 import { SurveyEntity } from "../surveys/survey.entity";
 import { IoException } from "../../../core/exceptionHandling";
-
+import { GItemRespModel, GItemsRespModel } from "core/global-DTO/response.dto";
 
 export class QuestionService {
   private questionRepository: any;
@@ -61,7 +61,7 @@ export class QuestionService {
       console.log("questionData::: ", questionData);
       console.log("options: ", options);
 
-      const question = questionRepo.create({...questionData,survey});
+      const question = questionRepo.create({ ...questionData, survey });
       const savedQuestion = await manager.save(question);
 
       // throw new Error("Simulate failure")
@@ -116,24 +116,61 @@ export class QuestionService {
   async findAllQuestions(
     page: number = 1,
     limit: number = 10
-  ): Promise<{ data: QuestionEntity[]; total: number }> {
+  ): Promise<GItemsRespModel<QuestionEntity>> {
+    //for test catch error
     try {
+      // throw new Error("Mocked DB error");
+
       const [data, total] = await this.questionRepository.findAndCount({
         skip: (page - 1) * limit,
         take: limit,
       });
-      return { data, total };
+      const pages = Math.ceil(total / limit);
+
+      return {
+        data,
+        success: true,
+        message: "Questions retrieved successfully",
+        pagination: {
+          page,
+          limit,
+          items: total,
+          pages,
+        },
+      };
     } catch (error) {
-      console.error(error);
-      throw new IoException("Failed to fetch questions");
+      // console.error("Error fetching surveys:", error);
+      return {
+        data: [],
+        success: false,
+        message: "Failed to fetch questions",
+        err: error instanceof Error ? error.message : "Database error",
+        code: "QUESTIONS_FETCH_ERROR",
+      };
     }
   }
 
   async findQuestionByUniversalId(
     universalId: string
-  ): Promise<QuestionEntity | null> {
-    return this.questionRepository.findOne({
-      where: { universalId: universalId },
-    });
+  ): Promise<GItemRespModel<QuestionEntity | null>> {
+    try {
+      const question = await this.questionRepository.findOne({
+        where: { universalId: universalId },
+      });
+      return {
+        data: question,
+        success: true,
+        message: "Question retrieved successfully",
+      };
+    } catch (error) {
+      // console.error("Error fetching questions:", error);
+      return {
+        data: [],
+        success: false,
+        // message: "Failed to fetch question",
+        err: error instanceof Error ? error.message : "Database error",
+        code: "QUESTION_FETCH_ERROR",
+      };
+    }
   }
 }
