@@ -98,7 +98,7 @@ export class questionController {
         req.params.universalId
       );
       if (question) {
-        this.httpResponse.founded({
+        this.httpResponse.item({
           res,
           data: question,
         });

@@ -92,7 +92,7 @@ export class surveyController {
         req.params.universalId
       );
       if (survey) {
-        this.httpResponse.founded({
+        this.httpResponse.item({
           res,
           data: survey,
         });
@@ -127,7 +127,7 @@ export class surveyController {
           req.params.surveyId
         );
       if (questionAnswerResult) {
-        this.httpResponse.founded({
+        this.httpResponse.item({
           res,
           data: questionAnswerResult,
         });
@@ -156,7 +156,7 @@ export class surveyController {
       );
       // toDo => check if survey exist or not in validatation later
       if (updateSurvey) {
-        this.httpResponse.updated({
+        this.httpResponse.item({
           res,
           data: updateSurvey,
         });

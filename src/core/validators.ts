@@ -104,11 +104,12 @@ export function ValidateBody(
         return originalMethod.apply(this, [req, res, next]);
       } catch (error) {
         if (isValidationError(error)) {
-          httpResponse.badRequest(
+          httpResponse.badRequest({
             res,
-            "bodyValidation",
-            formattedErrors(error)
-          );
+            errorType: "bodyValidation",
+            errors: formattedErrors(error),
+            message: "body validation failed message", // optional
+          });
         } else {
           console.log("error in ValidateBody(else):", error);
           httpResponse.internalServerError({
@@ -142,11 +143,12 @@ export function ValidateParams(schema: ValidationSchema) {
         return originalMethod.apply(this, [req, res, next]);
       } catch (error) {
         if (isValidationError(error)) {
-          httpResponse.badRequest(
+          httpResponse.badRequest({
             res,
-            "paramsValidation",
-            formattedErrors(error)
-          );
+            errorType: "paramsValidation",
+            errors: formattedErrors(error),
+            message: "params validation failed message", // optional
+          });
         } else {
           httpResponse.internalServerError({
             res,
@@ -220,11 +222,12 @@ export function ValidateQuery(schema: ValidationSchema) {
         return originalMethod.apply(this, [req, res, next]);
       } catch (error) {
         if (isValidationError(error)) {
-          httpResponse.badRequest(
+          httpResponse.badRequest({
             res,
-            "queryValidation",
-            formattedErrors(error)
-          );
+            errorType: "queryValidation",
+            errors: formattedErrors(error),
+            message: "query validation failed message", // optional
+          });
         } else {
           httpResponse.internalServerError({
             res,
@@ -243,14 +246,13 @@ export function ValidateHeaders(schema: ValidationSchema) {
   ) {
     const description = schema.describe();
     const swaggerParams = extractSwaggerParamsFromYup(description, "header");
-    if (!target.constructor.headerMeta) target.constructor.headerMeta = {}; 
+    if (!target.constructor.headerMeta) target.constructor.headerMeta = {};
 
     if (!target.constructor.headerMeta[propertyKey])
       target.constructor.headerMeta[propertyKey] = [];
 
     if (!target.headerMeta) target.headerMeta = {};
     if (!target.headerMeta[propertyKey]) target.headerMeta[propertyKey] = [];
-
 
     target.constructor.headerMeta = target.constructor.headerMeta || {};
     target.constructor.headerMeta[propertyKey] = swaggerParams;
@@ -270,11 +272,11 @@ export function ValidateHeaders(schema: ValidationSchema) {
         return originalMethod.apply(this, [req, res, next]);
       } catch (error) {
         if (isValidationError(error)) {
-          httpResponse.badRequest(
+          httpResponse.badRequest({
             res,
-            "headerValidation",
-            formattedErrors(error)
-          );
+            errorType: "headerValidation",
+            errors: formattedErrors(error),
+          });
         } else {
           httpResponse.internalServerError({
             res,
