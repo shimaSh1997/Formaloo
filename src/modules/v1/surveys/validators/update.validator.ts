@@ -9,5 +9,6 @@ export const patchSurveyValidator = yup.object().shape({
     .optional(),
   department: yup.string().optional(),
   endDate: yup.date().optional(),
-  url: yup.string().optional(),
+  // url: yup.string().optional(),
 });
+export type PatchSurveyDto = yup.InferType<typeof patchSurveyValidator>;

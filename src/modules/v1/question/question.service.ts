@@ -45,6 +45,11 @@ export class QuestionService {
   ): Promise<QuestionEntity> {
     return await dataSource.transaction(async (manager) => {
       const questionRepo = manager.getRepository(QuestionEntity);
+      const maxOrder = await questionRepo
+        .createQueryBuilder("question")
+        .select("MAX(question.order)", "maxOrder")
+        .getRawOne();
+      const nextOrder = (maxOrder.maxOrder || 0) + 1;
       const textConstraintRepo = manager.getRepository(TextConstraintEntity);
       const numberConstraintRepo = manager.getRepository(
         NumberConstraintEntity
@@ -61,7 +66,11 @@ export class QuestionService {
       console.log("questionData::: ", questionData);
       console.log("options: ", options);
 
-      const question = questionRepo.create({ ...questionData, survey });
+      const question = questionRepo.create({
+        ...questionData,
+        survey,
+        order: nextOrder,
+      });
       const savedQuestion = await manager.save(question);
 
       // throw new Error("Simulate failure")

@@ -133,21 +133,25 @@ export class SurveyService {
     return survey;
   }
 
-  //   async updateSurveyByUniversalId(surveyId: string, updatedData) {
-  //     try {
-  //       const surveyToUpdate = await this.findSurveyByUniversalId(surveyId);
-  //       for (const key in updatedData) {
-  //         if (key === "universalId") continue;
-  //         if (key === "createdAt" || key === "updatedAt") continue;
-  //         if (updatedData[key] !== undefined) {
-  //           surveyToUpdate[key] = updatedData[key];
-  //         }
-  //       }
-  //       const saveSurveyUpdate = await this.surveyRepository.save(surveyToUpdate);
-  //       return saveSurveyUpdate;
-  //     } catch (error) {
-  //       console.log(error);
-  //       throw new IoException("Failed to update survey");
-  //     }
-  //   }
+  async updateSurveyByUniversalId(surveyId: string, updatedData) {
+    try {
+      const surveyToUpdate = await this.findSurveyByUniversalId(surveyId);
+      // const surveyToUpdate = await this.surveyRepository.findOne({
+      //   where: { universalId: surveyId },
+      // });
+      console.log('test',surveyToUpdate)
+      for (const key in updatedData) {
+        if (key === "universalId") continue;
+        if (key === "createdAt" || key === "updatedAt") continue;
+        if (updatedData[key] !== undefined) {
+          surveyToUpdate.data[key] = updatedData[key];
+        }
+      }
+      const saveSurveyUpdate = await this.surveyRepository.save(surveyToUpdate.data);
+      return saveSurveyUpdate;
+    } catch (error) {
+      console.log(error);
+      throw new IoException("Failed to update survey");
+    }
+  }
 }

@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { Controller, Get, Post } from "../../../core/decorators";
+import { Controller, Get, Patch, Post } from "../../../core/decorators";
 import { HttpResponse } from "../../../core/HttpResponse";
 import { SurveyService } from "./survey.service";
 import { CreateSurveyDto } from "./dtos/create.dto";
@@ -13,6 +13,8 @@ import { paginationParamsValidation } from "../../../core/validators/paginationP
 import { GetSurveyDto } from "./dtos/get.dto";
 import { surveyIdParamsValidate } from "./validators/getBySurveyId.validator";
 import { CreateSurveySchema } from "./validators/create.validator";
+import { UpdateSurveyDto } from "./dtos/update.dto";
+import { patchSurveyValidator } from "./validators/update.validator";
 
 
 @Controller("/survey")
@@ -143,32 +145,34 @@ export class surveyController {
     }
   }
 
-  // @Patch("/:surveyId", "update fields", UpdateSurveyDto, SurveyEntity)
-  // @ValidateParams(surveyIdParamsValidate)
-  // async updateSurveyBySurveyId(req: Request, res: Response): Promise<void> {
-  //   const surveyId = req.params.surveyId;
-  //   const updatedData = req.body;
-  //   try {
-  //     const updateSurvey = await this.surveyService.updateSurveyByUniversalId(
-  //       surveyId,
-  //       updatedData
-  //     );
-  //     // toDo => check if survey exist or not in validatation later
-  //     if (updateSurvey) {
-  //       this.httpResponse.item({
-  //         res,
-  //         data: updateSurvey,
-  //       });
-  //     } else {
-  //       this.httpResponse.notFound({
-  //         res,
-  //         data: null,
-  //       });
-  //     }
-  //   } catch (error) {
-  //     this.httpResponse.internalServerError({
-  //       res,
-  //     });
-  //   }
-  // }
+  @Patch("/:surveyId", "update fields", UpdateSurveyDto, SurveyEntity)
+  @ValidateParams(surveyIdParamsValidate)
+  // @ValidateBody(patchSurveyValidator)
+  async updateSurveyBySurveyId(req: Request, res: Response): Promise<void> {
+    const surveyId = req.params.surveyId;
+    const updatedData = req.body;
+    try {
+      const updateSurvey = await this.surveyService.updateSurveyByUniversalId(
+        surveyId,
+        updatedData
+      );
+      // toDo => check if survey exist or not in validatation later
+      if (updateSurvey) {
+        this.httpResponse.item({
+          res,
+          data: updateSurvey,
+        });
+      } else {
+        this.httpResponse.notFound({
+          res,
+          data: null,
+        });
+      }
+    } catch (error) {
+      console.log(error)
+      this.httpResponse.internalServerError({
+        res,
+      });
+    }
+  }
 }

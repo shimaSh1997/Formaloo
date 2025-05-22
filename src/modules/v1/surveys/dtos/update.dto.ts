@@ -8,7 +8,7 @@ export const UpdateSurveyDto = yup.object({
     .oneOf(Object.values(typeOfSurvey), "Invalid survey type")
     .optional(),
   department: yup.string().optional(),
-  url: yup.string().optional(),
+  // url: yup.string().optional(),
 });
 
 export type UpdateSurveyType = yup.InferType<typeof UpdateSurveyDto>;

@@ -38,7 +38,7 @@ export class QuestionEntity {
     length: 500,
     nullable: false,
   })
-  text: string;
+  questionText: string;
 
   @Column({
     type: "nvarchar",

@@ -5,7 +5,7 @@ import mainDatabase from "../../../../typeorm/mainDatabase";
 
 // Main validation schema
 export const CreateQuestionSchema = yup.object({
-  text: yup.string().required("Question text is required"),
+  questionText: yup.string().required("Question text is required"),
   answerType: yup
     .mixed<typeOfAnswer>()
     .oneOf(Object.values(typeOfAnswer))
@@ -13,7 +13,7 @@ export const CreateQuestionSchema = yup.object({
 
   is_required: yup.boolean().optional(),
   description: yup.string().optional(),
-  order: yup.number().optional(),
+  // order: yup.number().optional(),
   surveyId: yup
     .string()
     .uuid("must be a valid uuid")

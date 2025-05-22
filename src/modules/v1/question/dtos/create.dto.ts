@@ -2,7 +2,7 @@ import * as yup from "yup";
 import { typeOfAnswer } from "../type";
 
 export const CreateQuestionDto = yup.object({
-  text: yup.string().required("Question text is required"),
+  questionText: yup.string().required("Question text is required"),
   answerType: yup
     .mixed<typeOfAnswer>()
     .oneOf(Object.values(typeOfAnswer))
@@ -12,7 +12,7 @@ export const CreateQuestionDto = yup.object({
 
   description: yup.string().max(500).required("Description is required"),
 
-  order: yup.number().integer().min(0).required("Order is required"),
+  // order: yup.number().integer().min(0).required("Order is required"),
 
   surveyId: yup.string().uuid().required("Survey ID is required"),
 
