@@ -11,7 +11,6 @@ import {
 import { v4 as uuidv4 } from "uuid";
 import { typeOfSurvey } from "./type";
 import { QuestionEntity } from "../question/question.entity";
-import { AnswerLogEntity } from "../answerLog/answerLog.entity";
 @Entity("survey")
 export class SurveyEntity {
   @PrimaryGeneratedColumn()

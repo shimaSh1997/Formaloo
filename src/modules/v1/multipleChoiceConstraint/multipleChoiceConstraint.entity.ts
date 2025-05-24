@@ -11,17 +11,26 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { QuestionEntity } from "../question/question.entity";
+import { optionCount } from "./type";
 
 @Entity("multiple_choice_constraint")
 export class MultipleChoiceConstraintEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
+  // @Column({
+  //   type: "int",
+  //   nullable: true,
+  // })
+  // maxSelectedOption: number;
+
   @Column({
-    type: "int",
-    nullable: true,
+    type: "nvarchar",
+    enum: optionCount,
+    nullable: false,
+    default: optionCount.first_option,
   })
-  maxSelectedOption: number;
+  maxSelectedOption: optionCount;
 
   @OneToOne(
     () => QuestionEntity,

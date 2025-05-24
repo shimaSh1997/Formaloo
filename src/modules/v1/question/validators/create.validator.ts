@@ -2,6 +2,7 @@ import * as yup from "yup";
 import { typeOfAnswer } from "../type";
 import { SurveyEntity } from "../../../../modules/v1/surveys/survey.entity";
 import mainDatabase from "../../../../typeorm/mainDatabase";
+import { optionCount } from "../../../../modules/v1/multipleChoiceConstraint/type";
 
 // Main validation schema
 export const CreateQuestionSchema = yup.object({
@@ -74,13 +75,12 @@ export const CreateQuestionSchema = yup.object({
       }
     ),
 
-  multipleChoiceConstraint: yup
-    .object({
-      maxSelectedOption: yup.number(),
-    })
+  maxSelectedOptions: yup
+    .mixed<optionCount>()
+    .oneOf(Object.values(optionCount))
     .test(
       "required-if-multiple-choice",
-      "Multiple choice constraint is required for MULTIPLE_CHOICE type",
+      "Multiple choice constraint(Option count) is required for MULTIPLE_CHOICE type",
       (value, context) => {
         const { answerType } = context.parent;
         if (answerType === typeOfAnswer.MULTIPLE_CHOICE) {
@@ -93,6 +93,26 @@ export const CreateQuestionSchema = yup.object({
         return true;
       }
     ),
+
+  // multipleChoiceConstraint: yup
+  //   .object({
+  //     maxSelectedOption: yup.number(),
+  //   })
+  //   .test(
+  //     "required-if-multiple-choice",
+  //     "Multiple choice constraint is required for MULTIPLE_CHOICE type",
+  //     (value, context) => {
+  //       const { answerType } = context.parent;
+  //       if (answerType === typeOfAnswer.MULTIPLE_CHOICE) {
+  //         console.log(
+  //           "log in multiple::",
+  //           !!(value && Object.keys(value).length)
+  //         );
+  //         return !!(value && Object.keys(value).length);
+  //       }
+  //       return true;
+  //     }
+  //   ),
 });
 
 export type CreateQuestionDto = yup.InferType<typeof CreateQuestionSchema>;

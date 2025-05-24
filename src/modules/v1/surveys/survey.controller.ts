@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { Controller, Get, Patch, Post } from "../../../core/decorators";
+import { Controller, Delete, Get, Patch, Post } from "../../../core/decorators";
 import { HttpResponse } from "../../../core/HttpResponse";
 import { SurveyService } from "./survey.service";
 import { CreateSurveyDto } from "./dtos/create.dto";
@@ -15,7 +15,6 @@ import { surveyIdParamsValidate } from "./validators/getBySurveyId.validator";
 import { CreateSurveySchema } from "./validators/create.validator";
 import { UpdateSurveyDto } from "./dtos/update.dto";
 import { patchSurveyValidator } from "./validators/update.validator";
-
 
 @Controller("/survey")
 export class surveyController {
@@ -117,7 +116,7 @@ export class surveyController {
     GetSurveyDto,
     null
   )
-  @ValidateParams(surveyIdParamsValidate)
+  // @ValidateParams(surveyIdParamsValidate)
   async getQuestionOptionsAnswersBySurveyId(
     req: Request,
     res: Response
@@ -169,7 +168,33 @@ export class surveyController {
         });
       }
     } catch (error) {
-      console.log(error)
+      console.log(error);
+      this.httpResponse.internalServerError({
+        res,
+      });
+    }
+  }
+  @Delete("/:surveyId", "delete survey", null, null)
+  @ValidateParams(surveyIdParamsValidate)
+  async deleteSurveyByUniversalId(req: Request, res: Response): Promise<void> {
+    const surveyId = req.params.surveyId;
+    try {
+      const deleteSurvey =
+        await this.surveyService.deleteSurveyByUniversalId(surveyId);
+      // toDo => check if survey exist or not in validatation later
+      if (deleteSurvey) {
+        this.httpResponse.item({
+          res,
+          data: deleteSurvey,
+        });
+      } else {
+        this.httpResponse.notFound({
+          res,
+          data: null,
+        });
+      }
+    } catch (error) {
+      console.log(error);
       this.httpResponse.internalServerError({
         res,
       });

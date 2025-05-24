@@ -11,7 +11,7 @@ import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
 import { dataSource } from "../../../typeorm/data-source";
 import { SurveyEntity } from "../surveys/survey.entity";
 import { IoException } from "../../../core/exceptionHandling";
-import { GItemRespModel, GItemsRespModel } from "core/global-DTO/response.dto";
+import { GItemRespModel, GItemsRespModel } from "../../../core/global-DTO/response.dto";
 
 export class QuestionService {
   private questionRepository: any;
@@ -99,10 +99,9 @@ export class QuestionService {
 
       if (
         createQuestion.answerType === typeOfAnswer.MULTIPLE_CHOICE &&
-        createQuestion.multipleChoiceConstraint
+        createQuestion.maxSelectedOptions
       ) {
         const multipleChoiceConstraint = mcConstraintRepo.create({
-          ...createQuestion.multipleChoiceConstraint,
           question: savedQuestion,
         });
         await manager.save(multipleChoiceConstraint);

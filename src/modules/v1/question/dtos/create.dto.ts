@@ -1,5 +1,6 @@
 import * as yup from "yup";
 import { typeOfAnswer } from "../type";
+import { optionCount } from "../../../../modules/v1/multipleChoiceConstraint/type";
 
 export const CreateQuestionDto = yup.object({
   questionText: yup.string().required("Question text is required"),
@@ -34,11 +35,15 @@ export const CreateQuestionDto = yup.object({
     })
     .nullable(),
 
-  multipleChoiceConstraint: yup
-    .object({
-      maxSelectedOption: yup.number().nullable(),
-    })
+  maxSelectedOptions: yup
+    .mixed<optionCount>()
+    .oneOf(Object.values(optionCount))
     .nullable(),
+  // multipleChoiceConstraint: yup
+  //   .object({
+  //     maxSelectedOption: yup.number().nullable(),
+  //   })
+  //   .nullable(),
 });
 
 export type CreateQuestionType = yup.InferType<typeof CreateQuestionDto>;

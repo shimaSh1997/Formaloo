@@ -10,12 +10,15 @@ import {
   GItemRespModel,
   GItemsRespModel,
 } from "core/global-DTO/response.dto";
+import { QuestionEntity } from "../question/question.entity";
 
 export class SurveyService {
   private surveyRepository: Repository<SurveyEntity>;
+  private questionRepository: Repository<QuestionEntity>;
 
   constructor() {
     this.surveyRepository = null as unknown as Repository<SurveyEntity>;
+    this.questionRepository = null as unknown as Repository<QuestionEntity>;
 
     this.initializeRepository();
   }
@@ -23,6 +26,7 @@ export class SurveyService {
   public async initializeRepository(): Promise<void> {
     const dbInstance = await mainDatabase.getInstance();
     this.surveyRepository = dbInstance.getRepository(SurveyEntity);
+    this.questionRepository = dbInstance.getRepository(QuestionEntity);
   }
 
   async createSurvey(
@@ -116,21 +120,35 @@ export class SurveyService {
 
   async findQuestionOptionsBySurveyId(
     surveyId: string
-  ): Promise<SurveyEntity | null> {
-    const survey = await this.surveyRepository
-      .createQueryBuilder("survey")
-      .leftJoinAndSelect("survey.questions", "question")
-      .leftJoinAndSelect("question.options", "option")
-      .leftJoinAndSelect("question.answerLogs", "answerLog")
-      .leftJoinAndSelect("answerLog.answerOption", "answerOption")
-      .where({ universalId: surveyId })
-      .getOne();
-    console.log(survey);
+  ): Promise<QuestionEntity[] | null> {
+    try {
+      const query = await this.questionRepository
+        .createQueryBuilder("question")
+        .leftJoinAndSelect("question.options", "option")
+        .leftJoinAndSelect("question.answerLogs", "answerLog")
+        .leftJoinAndSelect("answerLog.answerOption", "answerOption")
+        .innerJoin("question.survey", "survey")
+        .where("survey.universalId = :surveyId", { surveyId })
+        .getMany();
+      console.log(query);
+      return query;
+    } catch (error) {
+      console.log(error);
+    }
+
+    // const survey = await this.surveyRepository
+    //   .createQueryBuilder("survey")
+    //   .leftJoinAndSelect("survey.questions", "question")
+    //   .leftJoinAndSelect("question.options", "option")
+    //   .leftJoinAndSelect("question.answerLogs", "answerLog")
+    //   .leftJoinAndSelect("answerLog.answerOption", "answerOption")
+    //   .where({ universalId: surveyId })
+    //   .getOne();
+    // console.log(survey);
     // const survey = await this.surveyRepository.findOne({
     //   where: { universalId: surveyId },
     //   relations: ["questions", "questions.options"],
     // });
-    return survey;
   }
 
   async updateSurveyByUniversalId(surveyId: string, updatedData) {
@@ -139,7 +157,7 @@ export class SurveyService {
       // const surveyToUpdate = await this.surveyRepository.findOne({
       //   where: { universalId: surveyId },
       // });
-      console.log('test',surveyToUpdate)
+      console.log("test", surveyToUpdate);
       for (const key in updatedData) {
         if (key === "universalId") continue;
         if (key === "createdAt" || key === "updatedAt") continue;
@@ -147,11 +165,25 @@ export class SurveyService {
           surveyToUpdate.data[key] = updatedData[key];
         }
       }
-      const saveSurveyUpdate = await this.surveyRepository.save(surveyToUpdate.data);
+      const saveSurveyUpdate = await this.surveyRepository.save(
+        surveyToUpdate.data
+      );
       return saveSurveyUpdate;
     } catch (error) {
       console.log(error);
       throw new IoException("Failed to update survey");
+    }
+  }
+
+  async deleteSurveyByUniversalId(surveyId: string) {
+    try {
+      const deleteSurvey = await this.surveyRepository.delete({
+        universalId: surveyId,
+      });
+      return deleteSurvey;
+    } catch (error) {
+      console.log(error);
+      throw new IoException("Failed to delete survey");
     }
   }
 }
