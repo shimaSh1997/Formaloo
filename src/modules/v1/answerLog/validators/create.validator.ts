@@ -84,5 +84,9 @@ export const CreateAnswerLogSchema = yup.object({
       return true;
     }),
 });
+export const answerLogListWrappedSchema = yup.object().shape({
+  answers: yup.array().of(CreateAnswerLogSchema).required(),
+});
 
-export type CreateAnswerLogDto = yup.InferType<typeof CreateAnswerLogSchema>;
+// export type CreateAnswerLogDto = yup.InferType<typeof CreateAnswerLogSchema>;
+export type AnswerLogListDto = yup.InferType<typeof answerLogListWrappedSchema>;

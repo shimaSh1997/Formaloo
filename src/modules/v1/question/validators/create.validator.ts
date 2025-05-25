@@ -37,26 +37,41 @@ export const CreateQuestionSchema = yup.object({
         schema
           .min(1, "At least one option is required")
           .required("Options are required"),
-      otherwise: (schema) => schema.notRequired(),
+      otherwise: (schema) => schema.optional().nullable(),
     }),
 
   textConstraint: yup
     .object({
-      minLength: yup.number().min(0),
-      maxLength: yup.number().min(1),
+      minLength: yup.number(),
+      maxLength: yup.number(),
     })
-    .test(
-      "required-if-text",
-      "Text constraint is required for TEXT type",
-      (value, context) => {
-        // console.log(context);
-        const { answerType } = context.parent;
-        if (answerType === typeOfAnswer.TEXT) {
-          return !!(value && Object.keys(value).length);
-        }
-        return true;
-      }
-    ),
+    .when("answerType", {
+      is: typeOfAnswer.TEXT,
+      then: (schema) =>
+        schema.required("Text constraint is required for TEXT type"),
+      otherwise: (schema) => schema.optional().strip(),
+    }),
+
+  // textConstraint: yup
+  //   .object({
+  //     minLength: yup.number(),
+  //     maxLength: yup.number(),
+  //   })
+  //   .nullable()
+  //   .test(
+  //     "required-if-text",
+  //     "Text constraint is required for TEXT type",
+  //     (value, context) => {
+  //       // console.log(context);
+  //       const { answerType } = context.parent;
+  //       console.log(answerType);
+  //       if (answerType === typeOfAnswer.TEXT) {
+  //         console.log("errrr");
+  //         return !!(value && Object.keys(value).length);
+  //       }
+  //       return true;
+  //     }
+  //   ),
   numberConstraint: yup
     .object({
       min: yup.number(),
@@ -77,22 +92,33 @@ export const CreateQuestionSchema = yup.object({
 
   maxSelectedOptions: yup
     .mixed<optionCount>()
-    .oneOf(Object.values(optionCount))
-    .test(
-      "required-if-multiple-choice",
-      "Multiple choice constraint(Option count) is required for MULTIPLE_CHOICE type",
-      (value, context) => {
-        const { answerType } = context.parent;
-        if (answerType === typeOfAnswer.MULTIPLE_CHOICE) {
-          console.log(
-            "log in multiple::",
-            !!(value && Object.keys(value).length)
-          );
-          return !!(value && Object.keys(value).length);
-        }
-        return true;
-      }
-    ),
+    .oneOf(Object.values(optionCount), "Invalid value for max selected options")
+    .when("answerType", {
+      is: typeOfAnswer.MULTIPLE_CHOICE,
+      then: (schema) =>
+        schema.required(
+          "Multiple choice constraint (Option count) is required for MULTIPLE_CHOICE type"
+        ),
+      otherwise: (schema) => schema.optional().nullable(),
+    }),
+  // maxSelectedOptions: yup
+  //   .mixed<optionCount>()
+  //   .oneOf(Object.values(optionCount))
+  //   .test(
+  //     "required-if-multiple-choice",
+  //     "Multiple choice constraint(Option count) is required for MULTIPLE_CHOICE type",
+  //     (value, context) => {
+  //       const { answerType } = context.parent;
+  //       if (answerType === typeOfAnswer.MULTIPLE_CHOICE) {
+  //         console.log(
+  //           "log in multiple::",
+  //           !!(value && Object.keys(value).length)
+  //         );
+  //         return !!(value && Object.keys(value).length);
+  //       }
+  //       return true;
+  //     }
+  //   ),
 
   // multipleChoiceConstraint: yup
   //   .object({

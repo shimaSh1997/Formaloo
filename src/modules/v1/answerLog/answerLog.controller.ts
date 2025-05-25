@@ -3,11 +3,11 @@ import { Controller, Get, Param, Post } from "../../../core/decorators";
 import { HttpResponse } from "../../../core/HttpResponse";
 
 import { AnswerLogService } from "./answerLog.service";
-import { CreateAnswerLogDto, CreateAnswerLogType } from "./dtos/create.dto";
+import { CreateAnswerLogDto, createAnswerLogListDto, CreateAnswerLogType } from "./dtos/create.dto";
 import { AnswerLogEntity } from "./answerLog.entity";
-import { CreateAnswerLogSchema } from "./validators/create.validator";
 import { ValidateBody } from "../../../core/validators";
 import { IoException } from "../../../core/exceptionHandling";
+import { answerLogListWrappedSchema } from "./validators/create.validator";
 
 @Controller("/answer-log")
 export class answerLogController {
@@ -21,8 +21,9 @@ export class answerLogController {
     });
   }
 
-  @Post("", "Create a new answerLog", CreateAnswerLogDto, AnswerLogEntity)
-  @ValidateBody(CreateAnswerLogSchema)
+  // TODO => get list of objects for creating answerLog
+  @Post("", "Create a new answerLog", createAnswerLogListDto, AnswerLogEntity)
+  @ValidateBody(answerLogListWrappedSchema)
   async createAnswerLog(req: Request, res: Response): Promise<void> {
     try {
       const userId =
