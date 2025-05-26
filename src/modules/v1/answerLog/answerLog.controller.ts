@@ -1,9 +1,12 @@
 import { Request, Response } from "express";
-import { Controller, Get, Param, Post } from "../../../core/decorators";
+import { Controller, Post } from "../../../core/decorators";
 import { HttpResponse } from "../../../core/HttpResponse";
 
 import { AnswerLogService } from "./answerLog.service";
-import { CreateAnswerLogDto, createAnswerLogListDto, CreateAnswerLogType } from "./dtos/create.dto";
+import {
+  createAnswerLogListDto,
+  createAnswerLogListType,
+} from "./dtos/create.dto";
 import { AnswerLogEntity } from "./answerLog.entity";
 import { ValidateBody } from "../../../core/validators";
 import { IoException } from "../../../core/exceptionHandling";
@@ -42,13 +45,17 @@ export class answerLogController {
       //     400
       //   );
       // }
-      const body: CreateAnswerLogType = {
-        ...req.body,
+      const body: createAnswerLogListType = req.body;
+
+      const answersWithCreator = body.answers.map((answer) => ({
+        ...answer,
         creatorId,
-      };
+      }));
+      console.log("answersWithCreator::: ", answersWithCreator);
 
       // console.log("body in answerLog::: ", body);
-      const newAnswerLog = await this.answerLogService.createAnswerLog(body);
+      const newAnswerLog =
+        await this.answerLogService.createAnswerLog(answersWithCreator);
       this.httpResponse.created({
         res,
         data: newAnswerLog,
@@ -57,7 +64,7 @@ export class answerLogController {
       if (error instanceof IoException) {
         return this.httpResponse.internalServerError({
           res,
-          message: error.message
+          message: error.message,
         });
       }
       console.log(error);

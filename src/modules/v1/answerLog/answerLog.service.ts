@@ -4,7 +4,10 @@ import { QuestionEntity } from "../question/question.entity";
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
 import { SurveyEntity } from "../surveys/survey.entity";
 import { AnswerLogEntity } from "./answerLog.entity";
-import { CreateAnswerLogType } from "./dtos/create.dto";
+import {
+  createAnswerLogListType,
+  CreateAnswerLogType,
+} from "./dtos/create.dto";
 
 export class AnswerLogService {
   private answerLogRepository: any;
@@ -24,49 +27,54 @@ export class AnswerLogService {
     this.questionOption = dbInstance.getRepository(QuestionOptionEntity);
   }
 
-  async createAnswerLog(
-    createAnswerLog: CreateAnswerLogType
-  ): Promise<AnswerLogEntity> {
+  async createAnswerLog(createAnswerLogs: any): Promise<AnswerLogEntity[]> {
     try {
-      const { surveyId, questionId, answerOptionId, ...data } = createAnswerLog;
-      const survey = await this.surveyRepository.findOneBy({
-        universalId: surveyId,
-      });
+      const createdLogs: AnswerLogEntity[] = [];
 
-      const question = await this.questionRepository.findOneBy({
-        universalId: questionId,
-      });
+      for (const createAnswerLog of createAnswerLogs) {
+        const { surveyId, questionId, answerOptionId, ...data } =
+          createAnswerLog;
+        const survey = await this.surveyRepository.findOneBy({
+          universalId: surveyId,
+        });
 
-      if (
-        question.answerType === "TEXT" ||
-        question.answerType === "NUMBER" ||
-        question.answerType === "DATE"
-      ) {
-        const answerLogForTextSample = this.answerLogRepository.create({
-          ...createAnswerLog,
-          survey,
-          question,
+        const question = await this.questionRepository.findOneBy({
+          universalId: questionId,
         });
-        const save = await this.answerLogRepository.save(
-          answerLogForTextSample
-        );
-        return save;
-      } else {
-        const answerOption = await this.questionOption.findOneBy({
-          id: answerOptionId,
-        });
-        const answerLogForOptionalSample =
-          await this.answerLogRepository.create({
+        let entityAnswerLog;
+        if (
+          question.answerType === "TEXT" ||
+          question.answerType === "NUMBER" ||
+          question.answerType === "DATE"
+        ) {
+          entityAnswerLog = this.answerLogRepository.create({
+            ...createAnswerLog,
+            survey,
+            question,
+          });
+          // const save = await this.answerLogRepository.save(
+          //   answerLogForTextSample
+          // );
+          // return save;
+        } else {
+          const answerOption = await this.questionOption.findOneBy({
+            id: answerOptionId,
+          });
+          entityAnswerLog = await this.answerLogRepository.create({
             ...createAnswerLog,
             survey,
             question,
             answerOption,
           });
-        const save = await this.answerLogRepository.save(
-          answerLogForOptionalSample
-        );
-        return save;
+          // const save = await this.answerLogRepository.save(
+          //   answerLogForOptionalSample
+          // );
+          // return save;
+        }
+      createdLogs.push(entityAnswerLog);
       }
+      const savedLogs = await this.answerLogRepository.save(createdLogs);
+      return savedLogs;
     } catch (error) {
       console.error(error);
       throw new IoException("Failed to create AnswerLog");

@@ -39,7 +39,6 @@ export class QuestionService {
     );
   }
 
-  // TODO => this implementation need transaction RollBack
   async createQuestion(
     createQuestion: CreateQuestionType
   ): Promise<QuestionEntity> {
@@ -99,7 +98,8 @@ export class QuestionService {
 
       if (
         createQuestion.answerType === typeOfAnswer.MULTIPLE_CHOICE &&
-        createQuestion.maxSelectedOptions
+        createQuestion.maxSelectedOptions ||
+        typeOfAnswer.SINGLE_CHOICE
       ) {
         const multipleChoiceConstraint = mcConstraintRepo.create({
           question: savedQuestion,
@@ -108,7 +108,7 @@ export class QuestionService {
       }
       if (
         createQuestion.options &&
-        createQuestion.answerType === typeOfAnswer.MULTIPLE_CHOICE
+        createQuestion.answerType === typeOfAnswer.MULTIPLE_CHOICE || typeOfAnswer.SINGLE_CHOICE
       ) {
         const options = createQuestion.options?.map((opt) => ({
           textOption: opt,

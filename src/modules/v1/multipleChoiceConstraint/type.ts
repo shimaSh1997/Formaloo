@@ -1,5 +1,5 @@
 export enum optionCount {
-  "first_option" = "first_option",
-  "second_option" = "second_option",
-  "third_option" = "third_option",
+  "FIRST_OPTION" = "FIRST_OPTION",
+  "SECOND_OPTION" = "SECOND_OPTION",
+  "THIRD_OPTION" = "THIRD_OPTION",
 }

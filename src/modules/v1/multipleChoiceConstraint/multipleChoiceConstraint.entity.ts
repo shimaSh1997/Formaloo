@@ -1,11 +1,9 @@
 import {
-  BeforeInsert,
   Column,
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
   JoinColumn,
-  ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -28,7 +26,7 @@ export class MultipleChoiceConstraintEntity {
     type: "nvarchar",
     enum: optionCount,
     nullable: false,
-    default: optionCount.first_option,
+    default: optionCount.FIRST_OPTION,
   })
   maxSelectedOption: optionCount;
 
