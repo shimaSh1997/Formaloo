@@ -3,7 +3,7 @@ import * as yup from "yup";
 import { SurveyEntity } from "../survey.entity";
 
 export const surveyIdInParamsValidate = yup.object().shape({
-  universalId: yup
+  surveyId: yup
     .string()
     .required()
     .uuid()

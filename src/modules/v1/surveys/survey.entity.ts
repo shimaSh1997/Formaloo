@@ -46,12 +46,12 @@ export class SurveyEntity {
   })
   type: typeOfSurvey;
 
-  @Column({
-    type: "nvarchar",
-    length: 300,
-    nullable: false,
-  })
-  department: string;
+  // @Column({
+  //   type: "nvarchar",
+  //   length: 300,
+  //   nullable: false,
+  // })
+  // department: string;
 
   // @Column({
   //   type: "nvarchar",

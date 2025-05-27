@@ -3,9 +3,9 @@ import * as yup from "yup";
 import { QuestionEntity } from "../question.entity";
 
 export const questionIdInParamsValidate = yup.object().shape({
-  universalId: yup
+  questionId: yup
     .string()
-    .required()
+    .required('ffff')
     .uuid()
     .test("EXIST", "Question not found", async (val, context) => {
       const questionRepo = (await mainDatabase.getInstance()).getRepository(

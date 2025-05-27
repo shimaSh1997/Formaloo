@@ -7,7 +7,7 @@ export const CreateSurveyDto = yup.object({
     .string()
     .oneOf(Object.values(typeOfSurvey), "Invalid survey type")
     .required("Type is required"),
-  department: yup.string().required(),
+  // department: yup.string().required(),
   endDate: yup.date().required('Date is required'),
   // url: yup.string().required(),
 });

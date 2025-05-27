@@ -14,7 +14,7 @@ import { GetSurveyDto } from "./dtos/get.dto";
 import { surveyIdParamsValidate } from "./validators/getBySurveyId.validator";
 import { CreateSurveySchema } from "./validators/create.validator";
 import { UpdateSurveyDto } from "./dtos/update.dto";
-import { patchSurveyValidator } from "./validators/update.validator";
+import { surveyIdInParamsValidate } from "./validators/params.validate";
 
 @Controller("/survey")
 export class surveyController {
@@ -145,7 +145,7 @@ export class surveyController {
   }
 
   @Patch("/:surveyId", "update fields", UpdateSurveyDto, SurveyEntity)
-  @ValidateParams(surveyIdParamsValidate)
+  @ValidateParams(surveyIdInParamsValidate)
   // @ValidateBody(patchSurveyValidator)
   async updateSurveyBySurveyId(req: Request, res: Response): Promise<void> {
     const surveyId = req.params.surveyId;

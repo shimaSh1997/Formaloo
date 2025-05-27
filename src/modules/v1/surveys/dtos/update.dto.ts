@@ -7,7 +7,7 @@ export const UpdateSurveyDto = yup.object({
     .string()
     .oneOf(Object.values(typeOfSurvey), "Invalid survey type")
     .optional(),
-  department: yup.string().optional(),
+  // department: yup.string().optional(),
   endDate: yup.string().optional()
 });
 

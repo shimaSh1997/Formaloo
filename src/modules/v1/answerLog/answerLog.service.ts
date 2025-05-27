@@ -4,10 +4,6 @@ import { QuestionEntity } from "../question/question.entity";
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
 import { SurveyEntity } from "../surveys/survey.entity";
 import { AnswerLogEntity } from "./answerLog.entity";
-import {
-  createAnswerLogListType,
-  CreateAnswerLogType,
-} from "./dtos/create.dto";
 
 export class AnswerLogService {
   private answerLogRepository: any;

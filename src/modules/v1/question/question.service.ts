@@ -11,7 +11,10 @@ import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
 import { dataSource } from "../../../typeorm/data-source";
 import { SurveyEntity } from "../surveys/survey.entity";
 import { IoException } from "../../../core/exceptionHandling";
-import { GItemRespModel, GItemsRespModel } from "../../../core/global-DTO/response.dto";
+import {
+  GItemRespModel,
+  GItemsRespModel,
+} from "../../../core/global-DTO/response.dto";
 
 export class QuestionService {
   private questionRepository: any;
@@ -97,8 +100,8 @@ export class QuestionService {
       }
 
       if (
-        createQuestion.answerType === typeOfAnswer.MULTIPLE_CHOICE &&
-        createQuestion.maxSelectedOptions ||
+        (createQuestion.answerType === typeOfAnswer.MULTIPLE_CHOICE &&
+          createQuestion.maxSelectedOptions) ||
         typeOfAnswer.SINGLE_CHOICE
       ) {
         const multipleChoiceConstraint = mcConstraintRepo.create({
@@ -107,8 +110,9 @@ export class QuestionService {
         await manager.save(multipleChoiceConstraint);
       }
       if (
-        createQuestion.options &&
-        createQuestion.answerType === typeOfAnswer.MULTIPLE_CHOICE || typeOfAnswer.SINGLE_CHOICE
+        (createQuestion.options &&
+          createQuestion.answerType === typeOfAnswer.MULTIPLE_CHOICE) ||
+        typeOfAnswer.SINGLE_CHOICE
       ) {
         const options = createQuestion.options?.map((opt) => ({
           textOption: opt,
@@ -179,6 +183,30 @@ export class QuestionService {
         err: error instanceof Error ? error.message : "Database error",
         code: "QUESTION_FETCH_ERROR",
       };
+    }
+  }
+
+  async updateQuestionByUniversalId(questionId: string, updatedData) {
+    try {
+      const questionToUpdate = await this.findQuestionByUniversalId(questionId);
+      // const questionToUpdate = await this.questionRepository.findOne({
+      //   where: { universalId: questionId },
+      // });
+      console.log("test", questionToUpdate);
+      for (const key in updatedData) {
+        if (key === "universalId") continue;
+        if (key === "createdAt" || key === "updatedAt") continue;
+        if (updatedData[key] !== undefined) {
+          questionToUpdate.data[key] = updatedData[key];
+        }
+      }
+      const saveQuestionUpdate = await this.questionRepository.save(
+        questionToUpdate.data
+      );
+      return saveQuestionUpdate;
+    } catch (error) {
+      console.log(error);
+      throw new IoException("Failed to update question");
     }
   }
 }

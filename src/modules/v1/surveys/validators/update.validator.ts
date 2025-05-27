@@ -7,7 +7,7 @@ export const patchSurveyValidator = yup.object().shape({
     .string()
     .oneOf(Object.values(typeOfSurvey), "Invalid survey type")
     .optional(),
-  department: yup.string().optional(),
+  // department: yup.string().optional(),
   endDate: yup.date().optional(),
   // url: yup.string().optional(),
 });
