@@ -247,14 +247,17 @@ export class QuestionService {
         question.answerType === typeOfAnswer.MULTIPLE_CHOICE
       ) {
         if (question.options) {
-          console.log('question.options:::',question.options)
+          console.log("question.options:::", question.options);
+          const deleteQuestion = await this.questionRepository.softDelete({
+            universalId: questionId,
+          });
           const option = await this.questionOptionRepository.softDelete({
             question: {
               id: question.id,
             },
           });
           return {
-            data: option,
+            data: deleteQuestion,
             success: true,
             message: "Question deleted successfully",
           };
