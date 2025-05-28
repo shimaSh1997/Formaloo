@@ -15,13 +15,16 @@ import {
   GItemRespModel,
   GItemsRespModel,
 } from "../../../core/global-DTO/response.dto";
+import { AnswerLogEntity } from "../answerLog/answerLog.entity";
+import { Repository } from "typeorm";
 
 export class QuestionService {
-  private questionRepository: any;
+  private questionRepository: Repository<QuestionEntity>;
   private textConstraintRepository: any;
   private numberConstraintRepository: any;
   private multipleChoiceConstraintRepository: any;
   private questionOptionRepository: any;
+  private answerLogRepository: Repository<AnswerLogEntity>;
 
   constructor() {
     this.initializeRepository();
@@ -40,6 +43,7 @@ export class QuestionService {
     this.multipleChoiceConstraintRepository = dbInstance.getRepository(
       MultipleChoiceConstraintEntity
     );
+    this.answerLogRepository = dbInstance.getRepository(AnswerLogEntity);
   }
 
   async createQuestion(
@@ -186,16 +190,29 @@ export class QuestionService {
     }
   }
 
-  async updateQuestionByUniversalId(questionId: string, updatedData) {
+  async updateQuestionByUniversalId(
+    questionId: string,
+    updatedData
+  ): Promise<GItemRespModel<QuestionEntity | null>> {
     try {
+      const questionQuery = await this.questionRepository
+        .createQueryBuilder("question")
+        .leftJoinAndSelect("question.answerLogs", "answerLog")
+        .where({ universalId: questionId })
+        .getOne();
+      if (questionQuery.answerLogs.length !== 0) {
+        return {
+          data: null,
+          success: true,
+          message: "could not update bacause question have answerLogs",
+        };
+      }
       const questionToUpdate = await this.findQuestionByUniversalId(questionId);
-      // const questionToUpdate = await this.questionRepository.findOne({
-      //   where: { universalId: questionId },
-      // });
-      console.log("test", questionToUpdate);
+
       for (const key in updatedData) {
         if (key === "universalId") continue;
-        if (key === "createdAt" || key === "updatedAt") continue;
+        if (key === "createdAt" || key === "updatedAt" || key === "answerType")
+          continue;
         if (updatedData[key] !== undefined) {
           questionToUpdate.data[key] = updatedData[key];
         }
@@ -203,10 +220,58 @@ export class QuestionService {
       const saveQuestionUpdate = await this.questionRepository.save(
         questionToUpdate.data
       );
-      return saveQuestionUpdate;
+      return {
+        data: saveQuestionUpdate,
+        success: true,
+        message: "Question updated successfully",
+      };
     } catch (error) {
       console.log(error);
       throw new IoException("Failed to update question");
+    }
+  }
+
+  async deleteQuestionByUniversalId(
+    questionId: string
+  ): Promise<GItemRespModel<QuestionEntity | null>> {
+    try {
+      const question = await this.questionRepository.findOne({
+        where: { universalId: questionId },
+        relations: ["options"],
+      });
+      if (!question) {
+        return null;
+      }
+      if (
+        question.answerType === typeOfAnswer.SINGLE_CHOICE ||
+        question.answerType === typeOfAnswer.MULTIPLE_CHOICE
+      ) {
+        if (question.options) {
+          console.log('question.options:::',question.options)
+          const option = await this.questionOptionRepository.softDelete({
+            question: {
+              id: question.id,
+            },
+          });
+          return {
+            data: option,
+            success: true,
+            message: "Question deleted successfully",
+          };
+        } else {
+          const deleteQuestion = await this.questionRepository.softDelete({
+            universalId: questionId,
+          });
+          return {
+            data: deleteQuestion,
+            success: true,
+            message: "Question deleted successfully",
+          };
+        }
+      }
+    } catch (error) {
+      console.log(error);
+      throw new IoException("Failed to delete question");
     }
   }
 }

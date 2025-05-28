@@ -4,10 +4,10 @@ import { optionCount } from "../../../../modules/v1/multipleChoiceConstraint/typ
 
 export const UpdateQuestionDto = yup.object({
   questionText: yup.string().optional(),
-  answerType: yup
-    .mixed<typeOfAnswer>()
-    .oneOf(Object.values(typeOfAnswer))
-    .optional(),
+  // answerType: yup
+  //   .mixed<typeOfAnswer>()
+  //   .oneOf(Object.values(typeOfAnswer))
+  //   .optional(),
 
   is_required: yup.boolean().optional(),
   description: yup.string().max(500).optional(),

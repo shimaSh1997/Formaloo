@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { Controller, Get, Patch, Post } from "../../../core/decorators";
+import { Controller, Delete, Get, Patch, Post } from "../../../core/decorators";
 import { HttpResponse } from "../../../core/HttpResponse";
 import {
   ValidateBody,
@@ -14,6 +14,7 @@ import { CreateQuestionSchema } from "./validators/create.validator";
 import { questionIdInParamsValidate } from "./validators/params.validator";
 import { UpdateQuestionDto } from "./dtos/update.dto";
 import { patchQuestionValidator } from "./validators/update.validator";
+import { IoException } from "../../../core/exceptionHandling";
 
 @Controller("/question")
 export class questionController {
@@ -107,61 +108,90 @@ export class questionController {
     }
   }
 
-  
-    @Patch("/:questionId", "update fields in question", UpdateQuestionDto, QuestionEntity)
-    @ValidateParams(questionIdInParamsValidate)
-    @ValidateBody(patchQuestionValidator)
-    async updateQuestioByQuestionId(req: Request, res: Response): Promise<void> {
-      const questionId = req.params.questionId;
-      const updatedData = req.body;
-      try {
-        const updateQuestion = await this.questionService.updateQuestionByUniversalId(
+  @Patch(
+    "/:questionId",
+    "update fields in question",
+    UpdateQuestionDto,
+    QuestionEntity
+  )
+  @ValidateParams(questionIdInParamsValidate)
+  @ValidateBody(patchQuestionValidator)
+  async updateQuestioByQuestionId(req: Request, res: Response): Promise<void> {
+    const questionId = req.params.questionId;
+    const updatedData = req.body;
+    try {
+      const updateQuestion =
+        await this.questionService.updateQuestionByUniversalId(
           questionId,
           updatedData
         );
-        // toDo => check if Question exist or not in validatation later
-        if (updateQuestion) {
-          this.httpResponse.item({
-            res,
-            data: updateQuestion,
-          });
-        } else {
+      console.log(updateQuestion.data);
+      // toDo => check if Question exist or not in validatation later => DONE
+      if (updateQuestion.data) {
+        console.log(updateQuestion);
+        this.httpResponse.item({
+          res,
+          data: updateQuestion.data,
+        });
+      }
+      if (updateQuestion.data === null) {
+        this.httpResponse.item({
+          res,
+          data: updateQuestion.data,
+          status: 200,
+          message: updateQuestion.message,
+        });
+      } else {
+        console.log("ddd");
+        this.httpResponse.notFound({
+          res,
+          data: null,
+        });
+      }
+    } catch (error) {
+      console.log(error);
+      this.httpResponse.internalServerError({
+        res,
+      });
+    }
+  }
+  @Delete("/:questionId", "delete question", null, null)
+  @ValidateParams(questionIdInParamsValidate)
+  async deleteQuestionByUniversalId(
+    req: Request,
+    res: Response
+  ): Promise<void> {
+    const questionId = req.params.questionId;
+    try {
+      const deleteQuestion =
+        await this.questionService.deleteQuestionByUniversalId(questionId);
+      console.log('fff',deleteQuestion?.data)
+      // toDo => check if Question exist or not in validatation later
+      if (deleteQuestion) {
+        console.log('dddd',deleteQuestion.data)
+        this.httpResponse.deleted({
+          res,
+          data: deleteQuestion.data,
+        });
+        if (deleteQuestion.data === null) {
           this.httpResponse.notFound({
             res,
             data: null,
           });
         }
-      } catch (error) {
-        console.log(error);
+      } else {
+        this.httpResponse.notFound({
+          res,
+          data: null,
+        });
+      }
+    } catch (error) {
+      console.log(error);
+      if (error instanceof IoException) {
         this.httpResponse.internalServerError({
           res,
         });
       }
     }
-    // @Delete("/:surveyId", "delete survey", null, null)
-    // @ValidateParams(surveyIdParamsValidate)
-    // async deleteSurveyByUniversalId(req: Request, res: Response): Promise<void> {
-    //   const surveyId = req.params.surveyId;
-    //   try {
-    //     const deleteSurvey =
-    //       await this.surveyService.deleteSurveyByUniversalId(surveyId);
-    //     // toDo => check if survey exist or not in validatation later
-    //     if (deleteSurvey) {
-    //       this.httpResponse.item({
-    //         res,
-    //         data: deleteSurvey,
-    //       });
-    //     } else {
-    //       this.httpResponse.notFound({
-    //         res,
-    //         data: null,
-    //       });
-    //     }
-    //   } catch (error) {
-    //     console.log(error);
-    //     this.httpResponse.internalServerError({
-    //       res,
-    //     });
-    //   }
-    // }
+  }
 }

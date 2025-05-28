@@ -71,7 +71,9 @@ export class QuestionEntity {
   @OneToMany(() => AnswerLogEntity, (answer) => answer.question)
   answerLogs: AnswerLogEntity[];
 
-  @OneToMany(() => QuestionOptionEntity, (option) => option.question)
+  @OneToMany(() => QuestionOptionEntity, (option) => option.question, {
+    // onDelete: "CASCADE",
+  })
   options: QuestionOptionEntity[];
 
   @OneToOne(

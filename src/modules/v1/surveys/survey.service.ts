@@ -177,7 +177,7 @@ export class SurveyService {
 
   async deleteSurveyByUniversalId(surveyId: string) {
     try {
-      const deleteSurvey = await this.surveyRepository.delete({
+      const deleteSurvey = await this.surveyRepository.softDelete({
         universalId: surveyId,
       });
       return deleteSurvey;

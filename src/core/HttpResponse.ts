@@ -184,4 +184,22 @@ export class HttpResponse {
     };
     this.sendResponse(payload.res, response);
   }
+
+  public deleted(payload: {
+    res: Response;
+    data?: any;
+    name?: string;
+    message?: string;
+    status?;
+  }): void {
+    const response: GItemRespModel<any> = {
+      data: payload.data ?? null,
+      success: true,
+      message:
+        payload.message ||
+        `${payload.name || this.defaultName} deleted successfully`,
+      status: payload.status || 200,
+    };
+    this.sendResponse(payload.res, response);
+  }
 }

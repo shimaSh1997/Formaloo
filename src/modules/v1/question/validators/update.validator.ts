@@ -4,10 +4,10 @@ import { typeOfAnswer } from "../type";
 
 export const patchQuestionValidator = yup.object().shape({
   questionText: yup.string().optional(),
-  answerType: yup
-    .mixed<typeOfAnswer>()
-    .oneOf(Object.values(typeOfAnswer))
-    .optional(),
+  // answerType: yup
+  //   .mixed<typeOfAnswer>()
+  //   .oneOf(Object.values(typeOfAnswer))
+  //   .optional(),
 
   is_required: yup.boolean().optional(),
   description: yup.string().max(500).optional(),
