@@ -32,12 +32,22 @@ export const CreateQuestionSchema = yup
     options: yup
       .array()
       .when("answerType", {
-        is: typeOfAnswer.MULTIPLE_CHOICE,
+        is: (val) =>
+          val === typeOfAnswer.MULTIPLE_CHOICE ||
+          val === typeOfAnswer.SINGLE_CHOICE,
         then: (schema) =>
           schema
             .required("Options are required")
             .min(1, "At least one option is required")
-            .of(yup.string().min(1, "Option text cannot be empty")),
+            .of(
+              yup
+                .string()
+                .test(
+                  "non-empty-option",
+                  "Option text cannot be empty",
+                  (value) => value !== undefined && value.trim() !== ""
+                )
+            ),
         otherwise: (schema) =>
           schema
             .optional()
@@ -107,14 +117,11 @@ export const CreateQuestionSchema = yup
       )
       .test(
         "only-if-multiple-or-single-choice",
-        "maxSelectedOptions is only allowed for MULTIPLE_CHOICE and SINGLE_CHOICE types",
+        "maxSelectedOptions is only allowed for MULTIPLE_CHOICE",
         function (value) {
           const { answerType } = this.parent;
 
-          if (
-            answerType !== typeOfAnswer.MULTIPLE_CHOICE &&
-            answerType !== typeOfAnswer.SINGLE_CHOICE
-          ) {
+          if (answerType !== typeOfAnswer.MULTIPLE_CHOICE) {
             // If not multiple or single choice, must NOT have a value
             if (value !== undefined) {
               return false;
@@ -131,7 +138,7 @@ export const CreateQuestionSchema = yup
             "Multiple choice constraint (Option count) is required for MULTIPLE_CHOICE type"
           ),
         otherwise: (schema) => schema.nullable().optional(),
-      })
+      }),
   })
   .strict(true);
 
