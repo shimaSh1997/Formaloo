@@ -106,7 +106,7 @@ export class QuestionService {
       if (
         (createQuestion.answerType === typeOfAnswer.MULTIPLE_CHOICE &&
           createQuestion.maxSelectedOptions) ||
-        typeOfAnswer.SINGLE_CHOICE
+        (typeOfAnswer.SINGLE_CHOICE && createQuestion.maxSelectedOptions)
       ) {
         const multipleChoiceConstraint = mcConstraintRepo.create({
           question: savedQuestion,
@@ -114,9 +114,9 @@ export class QuestionService {
         await manager.save(multipleChoiceConstraint);
       }
       if (
-        (createQuestion.options &&
-          createQuestion.answerType === typeOfAnswer.MULTIPLE_CHOICE) ||
-        typeOfAnswer.SINGLE_CHOICE
+        createQuestion.options &&
+        (createQuestion.answerType === typeOfAnswer.MULTIPLE_CHOICE ||
+          createQuestion.answerType === typeOfAnswer.SINGLE_CHOICE)
       ) {
         const options = createQuestion.options?.map((opt) => ({
           textOption: opt,
