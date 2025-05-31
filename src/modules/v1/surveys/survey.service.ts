@@ -118,20 +118,46 @@ export class SurveyService {
     }
   }
 
-  async findQuestionOptionsBySurveyId(
-    surveyId: string
-  ): Promise<QuestionEntity[] | null> {
+  async findQuestionOptionsBySurveyId(surveyId: string): Promise<any[] | null> {
     try {
       const query = await this.questionRepository
         .createQueryBuilder("question")
         .leftJoinAndSelect("question.options", "option")
         .leftJoinAndSelect("question.answerLogs", "answerLog")
+        .leftJoinAndSelect("question.textConstraint", "textConstraint")
+        .leftJoinAndSelect("question.numberConstraint", "numberConstraint")
+        .leftJoinAndSelect(
+          "question.multipleChoiceConstraint",
+          "multipleChoiceConstraint"
+        )
         .leftJoinAndSelect("answerLog.answerOption", "answerOption")
         .innerJoin("question.survey", "survey")
         .where("survey.universalId = :surveyId", { surveyId })
         .getMany();
-      console.log(query);
-      return query;
+      // console.log(query);
+      // return query;
+      return query.map((item) => {
+        const { id, createdAt, ...cleanedTextConstraint } =
+          item.textConstraint || {};
+        const {
+          id: _id,
+          createdAt: _createdAt,
+          ...cleanedNumberConstraint
+        } = item.numberConstraint || {};
+
+        return {
+          ...item,
+          options: item.options?.map((opt) => opt.textOption) || [],
+          maxSelectedOptions: item.multipleChoiceConstraint
+            ? item.multipleChoiceConstraint.maxSelectedOption
+            : null,
+          textConstraint: item.textConstraint ? cleanedTextConstraint : null,
+          numberConstraint: item.numberConstraint
+            ? cleanedNumberConstraint
+            : null,
+          multipleChoiceConstraint: undefined, // remove the original object
+        };
+      });
     } catch (error) {
       console.log(error);
     }

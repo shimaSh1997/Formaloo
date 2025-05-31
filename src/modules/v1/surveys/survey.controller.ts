@@ -116,7 +116,7 @@ export class surveyController {
     GetSurveyDto,
     null
   )
-  // @ValidateParams(surveyIdParamsValidate)
+  @ValidateParams(surveyIdParamsValidate)
   async getQuestionOptionsAnswersBySurveyId(
     req: Request,
     res: Response
