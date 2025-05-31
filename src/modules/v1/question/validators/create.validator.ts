@@ -74,8 +74,8 @@ export const CreateQuestionSchema = yup
 
     textConstraint: yup
       .object({
-        minLength: yup.number(),
-        maxLength: yup.number(),
+        minLength: yup.number().nullable(),
+        maxLength: yup.number().nullable(),
       })
       .nullable()
       .test(
@@ -111,21 +111,33 @@ export const CreateQuestionSchema = yup
       ),
     maxSelectedOptions: yup
       .mixed<optionCount>()
-      .oneOf(
-        Object.values(optionCount),
-        "Invalid value for max selected options"
-      )
+      .oneOf(Object.values(optionCount), "Invalid value for max selected options")
       .test(
-        "only-if-multiple-or-single-choice",
-        "maxSelectedOptions is only allowed for MULTIPLE_CHOICE",
+        "must-be-null-if-not-multiple-choice",
+        "maxSelectedOptions must be null or omitted for non-MULTIPLE_CHOICE types",
         function (value) {
           const { answerType } = this.parent;
 
-          if (answerType !== typeOfAnswer.MULTIPLE_CHOICE) {
-            // If not multiple or single choice, must NOT have a value
-            if (value !== undefined) {
-              return false;
-            }
+          if (
+            answerType !== typeOfAnswer.MULTIPLE_CHOICE &&
+            answerType !== typeOfAnswer.SINGLE_CHOICE &&
+            value !== undefined &&
+            value !== null
+          ) {
+            return false; // Not allowed at all
+          }
+
+          if (
+            answerType === typeOfAnswer.SINGLE_CHOICE &&
+            value !== null &&
+            value !== undefined
+          ) {
+            // ❌ Error: Should be null or not present
+            throw new yup.ValidationError(
+              "maxSelectedOptions must be null or omitted for SINGLE_CHOICE",
+              value,
+              this.path
+            );
           }
 
           return true;
