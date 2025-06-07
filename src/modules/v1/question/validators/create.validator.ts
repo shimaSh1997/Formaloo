@@ -132,7 +132,7 @@ export const CreateQuestionSchema = yup
             value !== null &&
             value !== undefined
           ) {
-            // ❌ Error: Should be null or not present
+            //Error: Should be null or not present
             throw new yup.ValidationError(
               "maxSelectedOptions must be null or omitted for SINGLE_CHOICE",
               value,

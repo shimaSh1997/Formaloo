@@ -120,6 +120,7 @@ export class SurveyService {
 
   async findQuestionOptionsBySurveyId(surveyId: string): Promise<any[] | null> {
     try {
+      // TODO => instead of leftJoin using eager in entities for refactoring later
       const query = await this.questionRepository
         .createQueryBuilder("question")
         .leftJoinAndSelect("question.options", "option")
