@@ -28,7 +28,7 @@ export const routesDoc = {
     },
     servers: [
       {
-        url: `http://${process.env.APP_IP || "192.168.5.97"}:${process.env.APP_PORT || 3017}`,
+        url: `http://${process.env.APP_IP || "192.168.5.178"}:${process.env.APP_PORT || 3017}`,
         description: "Development server",
       },
     ],

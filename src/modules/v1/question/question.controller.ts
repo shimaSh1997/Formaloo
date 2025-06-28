@@ -162,6 +162,7 @@ export class questionController {
     res: Response
   ): Promise<void> {
     const questionId = req.params.questionId;
+    console.log('in delete question::: ', questionId)
     try {
       const deleteQuestion =
         await this.questionService.deleteQuestionByUniversalId(questionId);

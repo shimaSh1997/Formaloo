@@ -67,7 +67,7 @@ mainDatabase.getInstance().then(async () => {
   // Swagger UI in development
   if (process.env.NODE_ENV === "development") {
     app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(routesDoc.swagger));
-    console.log(`Swagger is running at http://192.168.5.97:${port}/api-docs`);
+    console.log(`Swagger is running at http://192.168.5.178:${port}/api-docs`);
   }
 });
 

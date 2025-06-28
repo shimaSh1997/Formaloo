@@ -261,7 +261,9 @@ export class QuestionService {
             success: true,
             message: "Question deleted successfully",
           };
-        } else {
+        }
+      }
+       else {
           const deleteQuestion = await this.questionRepository.softDelete({
             universalId: questionId,
           });
@@ -271,7 +273,6 @@ export class QuestionService {
             message: "Question deleted successfully",
           };
         }
-      }
     } catch (error) {
       console.log(error);
       throw new IoException("Failed to delete question");

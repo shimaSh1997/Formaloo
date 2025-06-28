@@ -36,7 +36,7 @@ export function antiSSRF() {
     if (
       ipv4Address === process.env.APP_LOCAL_HOST ||
       ipv4Address === process.env.DANGEROUS_IP ||
-      ipv4Address === "192.168.5.41"
+      ipv4Address === "192.168.5.217"
     )
       next();
     else {
