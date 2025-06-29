@@ -24,26 +24,26 @@ export class refrenceConnectorController {
     });
   }
 
-//   @Post("", "Create a new refrence Connector", CreateRefrenceConnectorDto, RefrenceConnectorEntity)
-// //   @ValidateBody(CreateSurveySchema)
-//   // @ValidateHeaders(userIdValidate)
-//   async createRefrenceConnector(req: Request, res: Response): Promise<void> {
-//     try {
-//       console.log(req.body);
-//       // console.log(req.headers?.["x-user-id"].toString());
-//       // req.body.userId = req.headers?.['x-user-id'].toString();
-//       const newRefrenceConnector = await this.refrenceConnectorService.createRefrenceConnector(req.body);
-//       this.httpResponse.created({
-//         res,
-//         data: newRefrenceConnector.data,
-//       });
-//     } catch (error) {
-//       console.log("herre", error);
-//       this.httpResponse.internalServerError({
-//         res,
-//       });
-//     }
-//   }
+  @Post("", "Create a new refrence Connector", CreateRefrenceConnectorDto, RefrenceConnectorEntity)
+//   @ValidateBody(CreateSurveySchema)
+  // @ValidateHeaders(userIdValidate)
+  async createRefrenceConnector(req: Request, res: Response): Promise<void> {
+    try {
+      console.log(req.body);
+      // console.log(req.headers?.["x-user-id"].toString());
+      // req.body.userId = req.headers?.['x-user-id'].toString();
+      const newRefrenceConnector = await this.refrenceConnectorService.createRefrenceConnector(req.body);
+      this.httpResponse.created({
+        res,
+        data: newRefrenceConnector.data,
+      });
+    } catch (error) {
+      console.log("herre", error);
+      this.httpResponse.internalServerError({
+        res,
+      });
+    }
+  }
 
 //   @Get("", "Get all surveys", null, null)
 //   @ValidateQuery(paginationParamsValidation)
