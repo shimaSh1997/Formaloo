@@ -7,6 +7,7 @@ import { TextConstraintEntity } from "../modules/v1/textConstraint/textConstrain
 import { NumberConstraintEntity } from "../modules/v1/numberConstraint/numberConstraint.entity";
 import { MultipleChoiceConstraintEntity } from "../modules/v1/multipleChoiceConstraint/multipleChoiceConstraint.entity";
 import { AnswerLogEntity } from "../modules/v1/answerLog/answerLog.entity";
+import { RefrenceConnectorEntity } from "../modules/v1/refrenceConnector/refrenceConnector.entity";
 
 dotenv.config();
 
@@ -25,7 +26,8 @@ const options: DataSourceOptions = {
     TextConstraintEntity,
     NumberConstraintEntity,
     MultipleChoiceConstraintEntity,
-    AnswerLogEntity
+    AnswerLogEntity,
+    RefrenceConnectorEntity
   ],
   migrations: [__dirname + "/migrations/*.ts"],
   subscribers: [],
