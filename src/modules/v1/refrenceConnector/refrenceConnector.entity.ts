@@ -75,8 +75,8 @@ export class RefrenceConnectorEntity {
   })
   deletedAt: Date;
 
-  @BeforeInsert()
-  generateUUID() {
-    this.generatedUUID = uuidv4();
-  }
+  // @BeforeInsert()
+  // generateUUID() {
+  //   this.generatedUUID = uuidv4();
+  // }
 }

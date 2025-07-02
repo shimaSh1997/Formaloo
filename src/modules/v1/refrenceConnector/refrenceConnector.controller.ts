@@ -11,6 +11,7 @@ import { RefrenceConnectorService } from "./refrenceConnector.service";
 import { CreateRefrenceConnectorDto } from "./dtos/create.dto";
 import { RefrenceConnectorEntity } from "./refrenceConnector.entity";
 import { getUsers } from "../utils/callApi";
+import { v4 as uuidv4 } from "uuid";
 
 @Controller("/refrence-connector")
 export class refrenceConnectorController {
@@ -30,24 +31,36 @@ export class refrenceConnectorController {
     CreateRefrenceConnectorDto,
     RefrenceConnectorEntity
   )
-  //   @ValidateBody(CreateSurveySchema)
+  // @ValidateBody(CreateSurveySchema)
   // @ValidateHeaders(userIdValidate)
   async createRefrenceConnector(req: Request, res: Response): Promise<void> {
     try {
-      console.log(req.body);
-      // console.log(req.headers?.["x-user-id"].toString());
-      // req.body.userId = req.headers?.['x-user-id'].toString();
-      const queryData = { ...req.query };
-      const userData = await getUsers(queryData);
+      const queryData = req.body.url;
+      const params = new URLSearchParams(queryData);
+      const result = {};
+      for (const [key, value] of params.entries()) {
+        result[key] = value;
+      }
+      const userData = await getUsers(result);
 
-      
+      const filteredUsers = userData.data.users.filter(
+        (user) => !req.body.exclusive.includes(user.userId)
+      );
 
+      const newRefrenceConnector = filteredUsers.map((item) =>
+        this.refrenceConnectorService.createRefrenceConnector({
+          surveyId: req.body.surveyId,
+          cellphoneNumber: item.cellPhone,
+          target: req.body.target,
+          targetId: req.body.targetId,
+          generatedUUID: uuidv4(), // <--- explicitly assign here i should do it because i have to :/ i want generate with hook but randomely it didnt work
+        })
+      );
+      const newRefrenceConnectors = await Promise.all(newRefrenceConnector);
 
-      const newRefrenceConnector =
-        await this.refrenceConnectorService.createRefrenceConnector(req.body);
       this.httpResponse.created({
         res,
-        data: newRefrenceConnector.data,
+        data: newRefrenceConnectors,
       });
     } catch (error) {
       console.log("herre", error);
@@ -57,19 +70,10 @@ export class refrenceConnectorController {
     }
   }
 
-  @Get("", "Get all users", null, null)
+  @Get("", "Get all users from gateway with filters", null, null)
   @ValidateQuery(paginationParamsValidation)
-  async getSurveys(req: Request, res: Response): Promise<void> {
-    // const page = parseInt(req.query.page as string) || 1;
-    // const limit = parseInt(req.query.limit as string) || 10;
-    // const { size, "roles[]": roles, gender, statuses, name } = req.query;
+  async getUsers(req: Request, res: Response): Promise<void> {
     try {
-      // const parsedRoles = Array.isArray(roles) ? roles : roles ? [roles] : [];
-      // const parsedStatuses = Array.isArray(statuses)
-      //   ? statuses
-      //   : statuses
-      //     ? [statuses]
-      //     : [];
       const queryData = { ...req.query };
       console.log("queryDtaaaa:::", queryData);
       // Convert roles[]=a,b,c into roles=a,b,c
@@ -106,34 +110,33 @@ export class refrenceConnectorController {
     }
   }
 
-  //   @Get("", "Get all surveys", null, null)
-  //   @ValidateQuery(paginationParamsValidation)
-  //   async getSurveys(req: Request, res: Response): Promise<void> {
-  //     const page = parseInt(req.query.page as string) || 1;
-  //     const limit = parseInt(req.query.limit as string) || 10;
-  //     try {
-  //       // console.log(req.query)
-  //       const result = await this.surveyService.findAllSurveys(page, limit);
-  //       if (!result.success) {
-  //         this.httpResponse.internalServerError({
-  //           res,
-  //           message: result.message,
-  //           err: result.err,
-  //           code: result.code,
-  //           status: result.status,
-  //         });
-  //         return;
-  //       }
-  //       this.httpResponse.founded({
-  //         res,
-  //         data: result.data,
-  //         pagination: result.pagination,
-  //         message: result.message,
-  //       });
-  //     } catch (error) {
-  //       this.httpResponse.internalServerError({
-  //         res,
-  //       });
-  //     }
-  //   }
+  @Get("", "Get users of survey", null, null)
+  @ValidateQuery(paginationParamsValidation)
+  async getUsersOfSurvey(req: Request, res: Response): Promise<void> {
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 10;
+    try {
+      const surveyId = req.params.surveyId;
+      // this.refrenceConnectorService.findUsersOfSurvey(page, limit, surveyId);
+
+      // if (result) {
+      //   this.httpResponse.founded({
+      //     res,
+      //     data: result.data.users,
+      //     pagination: oldPagination,
+      //     message: result.message,
+      //   });
+      // }
+      // this.httpResponse.internalServerError({
+      //   res,
+      //   message: result.message,
+      // });
+      return;
+    } catch (error) {
+      console.log(error);
+      this.httpResponse.internalServerError({
+        res,
+      });
+    }
+  }
 }

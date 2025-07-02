@@ -30,21 +30,15 @@ export class RefrenceConnectorService {
   }
 
   async createRefrenceConnector(
-    createRefrenceConnector: CreateRefrenceConnectorType
-  ): Promise<GInsertRespModel<RefrenceConnectorEntity[]>> {
+    createRefrenceConnector: any
+  ): Promise<GInsertRespModel<RefrenceConnectorEntity>> {
     try {
-      const savedConnectors = await Promise.all(
-        createRefrenceConnector.cellphoneNumber.map((contactNumber) => {
-          const connector = this.refrenceConnectorRepository.create({
-            ...createRefrenceConnector,
-            cellphoneNumber: contactNumber,
-          });
-          return this.refrenceConnectorRepository.save(connector);
-        })
+      const connector = await this.refrenceConnectorRepository.save(
+        createRefrenceConnector
       );
 
       return {
-        data: savedConnectors,
+        data: connector,
         created: true,
         success: true,
         // message: "Survey created successfully", optional
@@ -65,40 +59,37 @@ export class RefrenceConnectorService {
     }
   }
 
-  //   async findAllSurveys(
-  //     page: number = 1,
-  //     limit: number = 10
-  //   ): Promise<GItemsRespModel<SurveyEntity>> {
-  //     try {
-  //       //for test catch error
-  //       // throw new Error("Mocked DB error");
+  async findUsersOfSurvey(
+    page: number = 1,
+    limit: number = 10,
+    surveyId: string
+  ): Promise<GItemsRespModel<RefrenceConnectorEntity[]>> {
+    try {
+      const surveyRow = await this.refrenceConnectorRepository.findOne({
+        where: { surveyId },
+      });
+      console.log("surveyRow:: ", surveyRow.cellphoneNumber);
 
-  //       const [data, total] = await this.surveyRepository.findAndCount({
-  //         skip: (page - 1) * limit,
-  //         take: limit,
-  //       });
-  //       const pages = Math.ceil(total / limit);
-
-  //       return {
-  //         data,
-  //         success: true,
-  //         message: "Surveys retrieved successfully",
-  //         pagination: {
-  //           page,
-  //           limit,
-  //           items: total,
-  //           pages,
-  //         },
-  //       };
-  //     } catch (error) {
-  //       // console.error("Error fetching surveys:", error);
-  //       return {
-  //         data: [],
-  //         success: false,
-  //         message: "Failed to fetch surveys",
-  //         err: error instanceof Error ? error.message : "Database error",
-  //         code: "SURVEYS_FETCH_ERROR",
-  //       };
-  //     }
-  //   }
+      // return {
+      //   data,
+      //   success: true,
+      //   message: "Surveys retrieved successfully",
+      //   pagination: {
+      //     page,
+      //     limit,
+      //     items: total,
+      //     pages,
+      //   },
+      // };
+    } catch (error) {
+      // console.error("Error fetching surveys:", error);
+      return {
+        data: [],
+        success: false,
+        message: "Failed to fetch surveys",
+        err: error instanceof Error ? error.message : "Database error",
+        code: "SURVEYS_FETCH_ERROR",
+      };
+    }
+  }
 }
