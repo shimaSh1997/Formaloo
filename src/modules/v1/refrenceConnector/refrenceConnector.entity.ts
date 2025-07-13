@@ -37,6 +37,21 @@ export class RefrenceConnectorEntity {
   })
   target: string;
 
+  //new add this fields
+  @Column({
+    type: "nvarchar",
+    length: 300,
+    nullable: true,
+  })
+  firstName: string;
+
+  @Column({
+    type: "nvarchar",
+    length: 300,
+    nullable: true,
+  })
+  lastName: string;
+
   @Column({
     type: "nvarchar",
     length: 500,
