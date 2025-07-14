@@ -31,14 +31,8 @@ export class AnswerLogService {
       const createdLogs: AnswerLogEntity[] = [];
 
       for (const createAnswerLog of createAnswerLogs) {
-        const {
-          surveyId,
-          cellphoneNumber,
-          questionId,
-          answerOptionId,
-          answererId,
-          ...data
-        } = createAnswerLog;
+        const { surveyId, questionId, answerOptionId, ...data } =
+          createAnswerLog;
         const survey = await this.surveyRepository.findOneBy({
           universalId: surveyId,
         });
@@ -55,7 +49,7 @@ export class AnswerLogService {
           entityAnswerLog = this.answerLogRepository.create({
             ...data,
             survey,
-            question
+            question,
           });
           // const save = await this.answerLogRepository.save(
           //   answerLogForTextSample
@@ -69,7 +63,7 @@ export class AnswerLogService {
             ...data,
             survey,
             question,
-            answerOption
+            answerOption,
           });
           // const save = await this.answerLogRepository.save(
           //   answerLogForOptionalSample

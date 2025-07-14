@@ -9,7 +9,16 @@ export const CreateAnswerLogSchema = yup.object({
   questionId: yup
     .string()
     .uuid("must be a valid uuid")
-    .required("question id is required"),
+    .required("question id is required")
+    // .test("exists", "question does not exist", async (val) => {
+    //   console.log(val);
+    //   const questionRepo = (await mainDatabase.getInstance()).getRepository(
+    //     QuestionEntity
+    //   );
+    //   const question = await questionRepo.findOneBy({ universalId: val });
+    //   return !!question;
+    // }),
+    ,
 
   answerText: yup
     .string()
