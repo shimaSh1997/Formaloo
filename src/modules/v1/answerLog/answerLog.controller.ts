@@ -4,6 +4,7 @@ import { HttpResponse } from "../../../core/HttpResponse";
 
 import { AnswerLogService } from "./answerLog.service";
 import {
+  AnswerLogInput,
   createAnswerLogListDto,
   createAnswerLogListType,
 } from "./dtos/create.dto";
@@ -29,33 +30,27 @@ export class answerLogController {
   @ValidateBody(answerLogListWrappedSchema)
   async createAnswerLog(req: Request, res: Response): Promise<void> {
     try {
-      const userId =
-        req.headers?.["x-user-id"] || "a869bf90-c43d-4a7b-9865-c30943e9ff81";
-      const creatorId = typeof userId === "string" ? userId : undefined;
+      const userId = req.headers?.["x-user-id"];
+      const answererId = typeof userId === "string" ? userId : undefined;
 
-      // if (!creatorId) {
-      //   return this.httpResponse.badRequest(
-      //     res,
-      //     "headerValidation",
-      //     {
-      //       header: {
-      //         "x-user-id": "User ID is required in the request headers.",
-      //       },
-      //     },
-      //     400
-      //   );
-      // }
       const body: createAnswerLogListType = req.body;
 
-      const answersWithCreator = body.answers.map((answer) => ({
-        ...answer,
-        creatorId,
-      }));
-      console.log("answersWithCreator::: ", answersWithCreator);
+     
+    const answersWithMetadata: AnswerLogInput[] = body.answers.map(
+      (answer) => ({
+        questionId: answer.questionId,
+        answerOptionId: answer.answerOptionId ?? null,
+        answerText: answer.answerText ?? null,
+        surveyId: body.surveyId,
+        cellphoneNumber: body.cellphoneNumber, // Now matches the interface
+        answererId,
+      })
+    );
+    console.log('looogggggg11111111::::',answersWithMetadata)
 
       // console.log("body in answerLog::: ", body);
       const newAnswerLog =
-        await this.answerLogService.createAnswerLog(answersWithCreator);
+        await this.answerLogService.createAnswerLog(answersWithMetadata);
       this.httpResponse.created({
         res,
         data: newAnswerLog,

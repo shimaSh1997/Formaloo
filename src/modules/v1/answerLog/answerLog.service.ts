@@ -4,6 +4,7 @@ import { QuestionEntity } from "../question/question.entity";
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
 import { SurveyEntity } from "../surveys/survey.entity";
 import { AnswerLogEntity } from "./answerLog.entity";
+import { AnswerLogInput, createAnswerLogListType } from "./dtos/create.dto";
 
 export class AnswerLogService {
   private answerLogRepository: any;
@@ -23,13 +24,21 @@ export class AnswerLogService {
     this.questionOption = dbInstance.getRepository(QuestionOptionEntity);
   }
 
-  async createAnswerLog(createAnswerLogs: any): Promise<AnswerLogEntity[]> {
+  async createAnswerLog(
+    createAnswerLogs: AnswerLogInput[]
+  ): Promise<AnswerLogEntity[]> {
     try {
       const createdLogs: AnswerLogEntity[] = [];
 
       for (const createAnswerLog of createAnswerLogs) {
-        const { surveyId, questionId, answerOptionId, ...data } =
-          createAnswerLog;
+        const {
+          surveyId,
+          cellphoneNumber,
+          questionId,
+          answerOptionId,
+          answererId,
+          ...data
+        } = createAnswerLog;
         const survey = await this.surveyRepository.findOneBy({
           universalId: surveyId,
         });
@@ -44,9 +53,9 @@ export class AnswerLogService {
           question.answerType === "DATE"
         ) {
           entityAnswerLog = this.answerLogRepository.create({
-            ...createAnswerLog,
+            ...data,
             survey,
-            question,
+            question
           });
           // const save = await this.answerLogRepository.save(
           //   answerLogForTextSample
@@ -57,17 +66,17 @@ export class AnswerLogService {
             id: answerOptionId,
           });
           entityAnswerLog = await this.answerLogRepository.create({
-            ...createAnswerLog,
+            ...data,
             survey,
             question,
-            answerOption,
+            answerOption
           });
           // const save = await this.answerLogRepository.save(
           //   answerLogForOptionalSample
           // );
           // return save;
         }
-      createdLogs.push(entityAnswerLog);
+        createdLogs.push(entityAnswerLog);
       }
       const savedLogs = await this.answerLogRepository.save(createdLogs);
       return savedLogs;

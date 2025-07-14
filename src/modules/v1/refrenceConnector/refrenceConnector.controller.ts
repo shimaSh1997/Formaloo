@@ -11,6 +11,7 @@ import { RefrenceConnectorService } from "./refrenceConnector.service";
 import { CreateRefrenceConnectorDto } from "./dtos/create.dto";
 import { RefrenceConnectorEntity } from "./refrenceConnector.entity";
 import { getUsers } from "../utils/callApi";
+import { CreateRefrenceConnectorSchema } from "./validators/create.validator";
 
 @Controller("/refrence-connector")
 export class refrenceConnectorController {
@@ -30,7 +31,7 @@ export class refrenceConnectorController {
     CreateRefrenceConnectorDto,
     RefrenceConnectorEntity
   )
-  // @ValidateBody(CreateSurveySchema)
+  @ValidateBody(CreateRefrenceConnectorSchema)
   // @ValidateHeaders(userIdValidate)
   async createRefrenceConnector(req: Request, res: Response): Promise<void> {
     try {

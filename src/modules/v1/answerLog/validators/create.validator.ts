@@ -11,13 +11,6 @@ export const CreateAnswerLogSchema = yup.object({
     .uuid("must be a valid uuid")
     .required("question id is required"),
 
-  // TODO => add test check from database
-  surveyId: yup
-    .string()
-    .uuid()
-    .required("must be a valid uuid")
-    .required("survey id is required"),
-
   answerText: yup
     .string()
     .optional()
@@ -86,6 +79,14 @@ export const CreateAnswerLogSchema = yup.object({
 });
 export const answerLogListWrappedSchema = yup.object().shape({
   answers: yup.array().of(CreateAnswerLogSchema).required(),
+  // TODO => add test check from database
+  surveyId: yup
+    .string()
+    .uuid()
+    .required("must be a valid uuid")
+    .required("survey id is required"),
+
+  cellphoneNumber: yup.string().required("cell phone number is required"),
 });
 
 // export type CreateAnswerLogDto = yup.InferType<typeof CreateAnswerLogSchema>;

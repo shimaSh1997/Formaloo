@@ -9,7 +9,7 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from "typeorm"
+} from "typeorm";
 import { v4 as uuidv4 } from "uuid";
 import { QuestionEntity } from "../question/question.entity";
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
@@ -30,9 +30,16 @@ export class AnswerLogEntity {
   @Column({
     type: "varchar",
     length: 36,
+    nullable: true,
+  })
+  answererId: string;
+
+  @Column({
+    type: "nvarchar",
+    length: 500,
     nullable: false,
   })
-  creatorId: string;
+  cellphoneNumber: string;
 
   @ManyToOne(() => SurveyEntity, (survey) => survey.id, {
     nullable: false,

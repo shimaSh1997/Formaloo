@@ -28,7 +28,7 @@ export class RefrenceConnectorEntity {
     length: 500,
     nullable: false,
   })
-  cellphoneNumber: string;
+  cellphoneNumber: true;
 
   @Column({
     type: "nvarchar",
