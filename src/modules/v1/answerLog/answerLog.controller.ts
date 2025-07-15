@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { Controller, Post } from "../../../core/decorators";
+import { Controller, Get, Post } from "../../../core/decorators";
 import { HttpResponse } from "../../../core/HttpResponse";
 
 import { AnswerLogService } from "./answerLog.service";
@@ -12,14 +12,19 @@ import { AnswerLogEntity } from "./answerLog.entity";
 import { ValidateBody } from "../../../core/validators";
 import { IoException } from "../../../core/exceptionHandling";
 import { answerLogListWrappedSchema } from "./validators/create.validator";
+import { GetAnswerLogDto } from "./dtos/get.dto";
+import { SurveyService } from "../surveys/survey.service";
+import { v4 as uuidv4 } from "uuid";
 
 @Controller("/answer-log")
 export class answerLogController {
   private answerLogService: AnswerLogService;
+  private surveyService: SurveyService;
   private httpResponse: HttpResponse;
 
   constructor() {
     this.answerLogService = new AnswerLogService();
+    this.surveyService = new SurveyService();
     this.httpResponse = new HttpResponse({
       name: "AnswerLog",
     });
@@ -31,30 +36,51 @@ export class answerLogController {
   async createAnswerLog(req: Request, res: Response): Promise<void> {
     try {
       const userId = req.headers?.["x-user-id"];
-      const answererId = typeof userId === "string" ? userId : undefined;
 
       const body: createAnswerLogListType = req.body;
-
-     
-    const answersWithMetadata: AnswerLogInput[] = body.answers.map(
-      (answer) => ({
-        questionId: answer.questionId,
-        answerOptionId: answer.answerOptionId ?? null,
-        answerText: answer.answerText ?? null,
-        surveyId: body.surveyId,
-        cellphoneNumber: body.cellphoneNumber, // Now matches the interface
-        answererId,
-      })
-    );
-    console.log('looogggggg11111111::::',answersWithMetadata)
-
-      // console.log("body in answerLog::: ", body);
-      const newAnswerLog =
-        await this.answerLogService.createAnswerLog(answersWithMetadata);
-      this.httpResponse.created({
-        res,
-        data: newAnswerLog,
-      });
+      const surveyId = req.body.surveyId;
+      const survey = await this.surveyService.findSurveyByUniversalId(surveyId);
+      console.log("log survey::: ", survey.data["type"]);
+      if (survey.data["type"] === "PERSONAL") {
+        const answersWithMetadataPrivate: AnswerLogInput[] = body.answers.map(
+          (answer) => ({
+            questionId: answer.questionId,
+            answerOptionId: answer.answerOptionId ?? null,
+            answerText: answer.answerText ?? null,
+            surveyId: body.surveyId,
+            cellphoneNumber: body.cellphoneNumber,
+            //from header for private survey
+            answererId: typeof userId === "string" ? userId : undefined,
+          })
+        );
+        const newAnswerLogPrivate = await this.answerLogService.createAnswerLog(
+          answersWithMetadataPrivate
+        );
+        this.httpResponse.created({
+          res,
+          data: newAnswerLogPrivate,
+        });
+      }
+      // survey type is public
+      else {
+        const answersWithMetadataPublic: AnswerLogInput[] = body.answers.map(
+          (answer) => ({
+            questionId: answer.questionId,
+            answerOptionId: answer.answerOptionId ?? null,
+            answerText: answer.answerText ?? null,
+            surveyId: body.surveyId,
+            //from header for private survey
+            answererId: uuidv4(),
+          })
+        );
+        const newAnswerLogPublic = await this.answerLogService.createAnswerLog(
+          answersWithMetadataPublic
+        );
+        this.httpResponse.created({
+          res,
+          data: newAnswerLogPublic,
+        });
+      }
     } catch (error) {
       if (error instanceof IoException) {
         return this.httpResponse.internalServerError({
@@ -67,6 +93,40 @@ export class answerLogController {
         res,
       });
     }
+  }
+
+  @Get(
+    "/:surveyId",
+    "Get all answererId for personal and public user",
+    null,
+    null
+  )
+  async getAnswererIds(req: Request, res: Response): Promise<void> {
+    try {
+      const surveyId = req.params.surveyId;
+      const result = await this.answerLogService.getAnswererIds(surveyId);
+      if (!result.data) {
+        this.httpResponse.internalServerError({
+          res,
+          message: result.message,
+          err: result.err,
+          code: result.code,
+          status: result.status,
+        });
+        return;
+      }
+      this.httpResponse.founded({
+        res,
+        data: result.data,
+        message: result.message,
+      });
+    } catch (error) {
+      console.log(error);
+      this.httpResponse.internalServerError({
+        res,
+      });
+    }
+  
   }
 
   //   @Get("", "Get all questions", null, null)

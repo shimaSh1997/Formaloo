@@ -34,10 +34,11 @@ export class AnswerLogEntity {
   })
   answererId: string;
 
+  // nullable would be true in order to categorize personal and public survey 
   @Column({
     type: "nvarchar",
     length: 500,
-    nullable: false,
+    nullable: true,
   })
   cellphoneNumber: string;
 

@@ -1,3 +1,4 @@
+import { GItemsRespModel } from "core/global-DTO/response.dto";
 import { IoException } from "../../../core/exceptionHandling";
 import mainDatabase from "../../../typeorm/mainDatabase";
 import { QuestionEntity } from "../question/question.entity";
@@ -5,12 +6,16 @@ import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
 import { SurveyEntity } from "../surveys/survey.entity";
 import { AnswerLogEntity } from "./answerLog.entity";
 import { AnswerLogInput, createAnswerLogListType } from "./dtos/create.dto";
+import { typeOfSurvey } from "../surveys/type";
+import { RefrenceConnectorEntity } from "../refrenceConnector/refrenceConnector.entity";
+import { In } from "typeorm";
 
 export class AnswerLogService {
   private answerLogRepository: any;
   private surveyRepository: any;
   private questionRepository: any;
   private questionOption: any;
+  private refrenceConnectorRepository: any;
 
   constructor() {
     this.initializeRepository();
@@ -22,6 +27,9 @@ export class AnswerLogService {
     this.surveyRepository = dbInstance.getRepository(SurveyEntity);
     this.questionRepository = dbInstance.getRepository(QuestionEntity);
     this.questionOption = dbInstance.getRepository(QuestionOptionEntity);
+    this.refrenceConnectorRepository = dbInstance.getRepository(
+      RefrenceConnectorEntity
+    );
   }
 
   async createAnswerLog(
@@ -77,6 +85,86 @@ export class AnswerLogService {
     } catch (error) {
       console.error(error);
       throw new IoException("Failed to create AnswerLog");
+    }
+  }
+
+  async getAnswererIds(
+    surveyId: string
+  ): Promise<GItemsRespModel<AnswerLogEntity>> {
+    try {
+      const survey = await this.surveyRepository.findOneBy({
+        universalId: surveyId,
+      });
+      if (!survey) {
+        return {
+          data: [],
+          success: false,
+          message: "Survey not found",
+          code: "SURVEY_NOT_FOUND",
+        };
+      }
+
+      if (survey.type === typeOfSurvey.public) {
+        const publicAnswerLogs = await this.answerLogRepository.find({
+          where: { survey: { universalId: surveyId } },
+          select: ["answererId", "cellphoneNumber"],
+        });
+        return {
+          data: publicAnswerLogs,
+          success: true,
+          message: "Public AnswerLogs retrieved successfully",
+        };
+        //change this with join TODO neccessary
+      } else {
+        const privateAnswerLogs = await this.answerLogRepository.find({
+          where: { survey: { universalId: surveyId } },
+          select: ["cellphoneNumber"],
+        });
+
+        console.log("private answerLog:::: ", privateAnswerLogs);
+
+        const cellphoneNumbers = [
+          ...new Set(privateAnswerLogs.map((log) => log.cellphoneNumber)),
+        ].filter(Boolean);
+        console.log("cellphoneNumbers", cellphoneNumbers);
+        const refrenceConnector = await this.refrenceConnectorRepository.find({
+          where: {
+            cellphoneNumber: In(cellphoneNumbers),
+            //  surveyId,
+          },
+          select: ["cellphoneNumber", "firstName", "lastName"],
+        });
+
+        const combinedData = privateAnswerLogs.map((log) => {
+          const refData = refrenceConnector.find(
+            (ref) => ref.cellphoneNumber === log.cellphoneNumber
+          );
+
+          
+          return {
+            answererId: log.answererId || "testFromHeader", // From answer-log table
+            cellphoneNumber: log.cellphoneNumber, // From answer-log table
+            firstName: refData?.firstName || null, // From refrence-connector
+            lastName: refData?.lastName || null, // From refrence-connector
+          };
+        });
+        console.log(combinedData)
+
+        return {
+          data: combinedData,
+          success: true,
+          message: "Private AnswerLogs retrieved successfully",
+        };
+      }
+    } catch (error) {
+      console.error("Error fetching answerLogs:", error);
+      return {
+        data: [],
+        success: false,
+        message: "Failed to fetch answerIds",
+        err: error instanceof Error ? error.message : "Database error",
+        code: "ANSWERLOGS_FETCH_ERROR",
+      };
     }
   }
 }

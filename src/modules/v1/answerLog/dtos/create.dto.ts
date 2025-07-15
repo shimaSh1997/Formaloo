@@ -9,14 +9,14 @@ export const CreateAnswerLogDto = yup.object({
 export const createAnswerLogListDto = yup.object().shape({
   answers: yup.array().of(CreateAnswerLogDto).required(),
   surveyId: yup.string().uuid().required("survey ID is required"),
-  cellphoneNumber: yup.string().required("cell phone number is required"),
+  cellphoneNumber: yup.string().optional(),
 });
 export interface AnswerLogInput {
   questionId: string;
   answerOptionId: string | null;
   answerText: string | null;
   surveyId: string;
-  cellphoneNumber: string;
+  cellphoneNumber?: string;
   answererId?: string;
 }
 export type CreateAnswerLogType = yup.InferType<typeof CreateAnswerLogDto>;
