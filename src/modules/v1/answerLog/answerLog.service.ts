@@ -14,6 +14,7 @@ export class AnswerLogService {
   private answerLogRepository: Repository<AnswerLogEntity>;
   private surveyRepository: Repository<SurveyEntity>;
   private questionRepository: Repository<QuestionEntity>;
+  //TODO check what is wrong with type of questionOption
   private questionOption: any;
   private refrenceConnectorRepository: Repository<RefrenceConnectorEntity>;
 

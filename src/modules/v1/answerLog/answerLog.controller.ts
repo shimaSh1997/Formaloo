@@ -50,7 +50,7 @@ export class answerLogController {
             surveyId: body.surveyId,
             cellphoneNumber: body.cellphoneNumber,
             //from header for private survey
-            answererId: typeof userId === "string" ? userId : undefined,
+            answererId: typeof userId === "string" ? userId : "d20538ce-2840-4475-b776-efa946de8e63",
           })
         );
         const newAnswerLogPrivate = await this.answerLogService.createAnswerLog(

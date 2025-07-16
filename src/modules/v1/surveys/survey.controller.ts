@@ -15,6 +15,8 @@ import { surveyIdParamsValidate } from "./validators/getBySurveyId.validator";
 import { CreateSurveySchema } from "./validators/create.validator";
 import { UpdateSurveyDto } from "./dtos/update.dto";
 import { surveyIdInParamsValidate } from "./validators/params.validate";
+import { GetUserIdDto } from "./dtos/getUserId.dto";
+import { userIdValidate } from "./validators/header.validator";
 
 @Controller("/survey")
 export class surveyController {
@@ -141,6 +143,72 @@ export class surveyController {
       this.httpResponse.internalServerError({
         res,
       });
+    }
+  }
+
+  //Get questions with options without Answers that belong to them
+  @Get(
+    "/:surveyId/question-without-answers",
+    "Get questions options without answers that belong to them by surveyId",
+    GetSurveyDto,
+    null
+  )
+  @ValidateParams(surveyIdParamsValidate)
+  async getQuestionOptionsBySurveyId(
+    req: Request,
+    res: Response
+  ): Promise<void> {
+    try {
+      const questionWithoutAnswerResult =
+        await this.surveyService.findQuestionWithoutAnswerBySurveyId(
+          req.params.surveyId
+        );
+      if (questionWithoutAnswerResult) {
+        this.httpResponse.item({
+          res,
+          data: questionWithoutAnswerResult,
+        });
+      } else {
+        this.httpResponse.notFound({
+          res,
+          data: null,
+        });
+      }
+    } catch (error) {
+      console.error("error in get question options without answers", error);
+    }
+  }
+
+  //Get questions with options with Answers that belong to them by userId and surveyId
+  @Get(
+    "/:surveyId/question-answers/:userId/user",
+    "Get questions options with answers that belong to them by surveyId and userId",
+    GetUserIdDto,
+    null
+  )
+  @ValidateParams(userIdValidate)
+  @ValidateParams(surveyIdParamsValidate)
+  async getQuestionAnswersByUserId(req: Request, res: Response): Promise<void> {
+    try {
+      console.log("userId", req.params.userId);
+      const questionWithoutAnswerResult =
+        await this.surveyService.findQuestionAnswerByUserId(
+          req.params.surveyId,
+          req.params.userId
+        );
+      if (questionWithoutAnswerResult) {
+        this.httpResponse.item({
+          res,
+          data: questionWithoutAnswerResult,
+        });
+      } else {
+        this.httpResponse.notFound({
+          res,
+          data: null,
+        });
+      }
+    } catch (error) {
+      console.error("error in get question options with answers", error);
     }
   }
 

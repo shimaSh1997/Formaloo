@@ -162,7 +162,6 @@ export class SurveyService {
     } catch (error) {
       console.log(error);
     }
-
     // const survey = await this.surveyRepository
     //   .createQueryBuilder("survey")
     //   .leftJoinAndSelect("survey.questions", "question")
@@ -176,6 +175,72 @@ export class SurveyService {
     //   where: { universalId: surveyId },
     //   relations: ["questions", "questions.options"],
     // });
+  }
+
+  async findQuestionWithoutAnswerBySurveyId(
+    surveyId: string
+  ): Promise<any[] | null> {
+    try {
+      // TODO => instead of leftJoin using eager in entities for refactoring later
+      const query = await this.questionRepository
+        .createQueryBuilder("question")
+        .leftJoinAndSelect("question.options", "option")
+        .innerJoin("question.survey", "survey")
+        .where("survey.universalId = :surveyId", { surveyId })
+        .getMany();
+      // console.log(query);
+      // return query;
+      return query.map((item) => {
+        const { id, createdAt, ...cleanedTextConstraint } =
+          item.textConstraint || {};
+        const {
+          id: _id,
+          createdAt: _createdAt,
+          ...cleanedNumberConstraint
+        } = item.numberConstraint || {};
+
+        return {
+          ...item,
+          options: item.options?.map((opt) => opt.textOption) || [],
+          maxSelectedOptions: item.multipleChoiceConstraint
+            ? item.multipleChoiceConstraint.maxSelectedOption
+            : null,
+          textConstraint: item.textConstraint ? cleanedTextConstraint : null,
+          numberConstraint: item.numberConstraint
+            ? cleanedNumberConstraint
+            : null,
+          multipleChoiceConstraint: undefined, // remove the original object
+        };
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async findQuestionAnswerByUserId(
+    surveyId: string,
+    userId: string
+  ): Promise<any[] | null> {
+    try {
+      const query = await this.questionRepository
+        .createQueryBuilder("question")
+        .leftJoinAndSelect("question.options", "option")
+        .leftJoinAndSelect("question.answerLogs", "answerLog")
+        .leftJoinAndSelect("question.textConstraint", "textConstraint")
+        .leftJoinAndSelect("question.numberConstraint", "numberConstraint")
+        .leftJoinAndSelect(
+          "question.multipleChoiceConstraint",
+          "multipleChoiceConstraint"
+        )
+        .leftJoinAndSelect("answerLog.answerOption", "answerOption")
+        .innerJoin("question.survey", "survey")
+        .where("survey.universalId = :surveyId", { surveyId })
+        .andWhere("answerLog.answererId = :userId", { userId })
+        .getMany();
+      return query;
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   async updateSurveyByUniversalId(surveyId: string, updatedData) {
