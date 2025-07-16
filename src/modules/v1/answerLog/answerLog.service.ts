@@ -8,14 +8,14 @@ import { AnswerLogEntity } from "./answerLog.entity";
 import { AnswerLogInput, createAnswerLogListType } from "./dtos/create.dto";
 import { typeOfSurvey } from "../surveys/type";
 import { RefrenceConnectorEntity } from "../refrenceConnector/refrenceConnector.entity";
-import { In } from "typeorm";
+import { In, IsNull, Not, Repository } from "typeorm";
 
 export class AnswerLogService {
-  private answerLogRepository: any;
-  private surveyRepository: any;
-  private questionRepository: any;
+  private answerLogRepository: Repository<AnswerLogEntity>;
+  private surveyRepository: Repository<SurveyEntity>;
+  private questionRepository: Repository<QuestionEntity>;
   private questionOption: any;
-  private refrenceConnectorRepository: any;
+  private refrenceConnectorRepository: Repository<RefrenceConnectorEntity>;
 
   constructor() {
     this.initializeRepository();
@@ -116,42 +116,57 @@ export class AnswerLogService {
         };
         //change this with join TODO neccessary
       } else {
-        const privateAnswerLogs = await this.answerLogRepository.find({
-          where: { survey: { universalId: surveyId } },
-          select: ["cellphoneNumber"],
-        });
-
-        console.log("private answerLog:::: ", privateAnswerLogs);
-
-        const cellphoneNumbers = [
-          ...new Set(privateAnswerLogs.map((log) => log.cellphoneNumber)),
-        ].filter(Boolean);
-        console.log("cellphoneNumbers", cellphoneNumbers);
-        const refrenceConnector = await this.refrenceConnectorRepository.find({
+        const queryResult = await this.answerLogRepository.find({
           where: {
-            cellphoneNumber: In(cellphoneNumbers),
-            //  surveyId,
+            survey: { universalId: surveyId },
+            cellphoneNumber: Not(IsNull()),
           },
-          select: ["cellphoneNumber", "firstName", "lastName"],
+          relations: ["refrenceConnector"],
+          select: {
+            answererId: true,
+            cellphoneNumber: true,
+            refrenceConnector: {
+              firstName: true,
+              lastName: true,
+            },
+          },
         });
 
-        const combinedData = privateAnswerLogs.map((log) => {
-          const refData = refrenceConnector.find(
-            (ref) => ref.cellphoneNumber === log.cellphoneNumber
-          );
+        // const privateAnswerLogs = await this.answerLogRepository.find({
+        //   where: { survey: { universalId: surveyId } },
+        //   select: ["cellphoneNumber"],
+        // });
 
-          
-          return {
-            answererId: log.answererId || "testFromHeader", // From answer-log table
-            cellphoneNumber: log.cellphoneNumber, // From answer-log table
-            firstName: refData?.firstName || null, // From refrence-connector
-            lastName: refData?.lastName || null, // From refrence-connector
-          };
-        });
-        console.log(combinedData)
+        // console.log("private answerLog:::: ", privateAnswerLogs);
+
+        // const cellphoneNumbers = [
+        //   ...new Set(privateAnswerLogs.map((log) => log.cellphoneNumber)),
+        // ].filter(Boolean);
+        // console.log("cellphoneNumbers", cellphoneNumbers);
+        // const refrenceConnector = await this.refrenceConnectorRepository.find({
+        //   where: {
+        //     cellphoneNumber: In(cellphoneNumbers),
+        //     //  surveyId,
+        //   },
+        //   select: ["cellphoneNumber", "firstName", "lastName"],
+        // });
+
+        // const combinedData = privateAnswerLogs.map((log) => {
+        //   const refData = refrenceConnector.find(
+        //     (ref) => ref.cellphoneNumber === log.cellphoneNumber
+        //   );
+
+        //   return {
+        //     answererId: log.answererId || "testFromHeader", // From answer-log table
+        //     cellphoneNumber: log.cellphoneNumber, // From answer-log table
+        //     firstName: refData?.firstName || null, // From refrence-connector
+        //     lastName: refData?.lastName || null, // From refrence-connector
+        //   };
+        // });
+        // console.log(combinedData)
 
         return {
-          data: combinedData,
+          data: queryResult,
           success: true,
           message: "Private AnswerLogs retrieved successfully",
         };

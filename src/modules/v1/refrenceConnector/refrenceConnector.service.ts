@@ -115,6 +115,9 @@ export class RefrenceConnectorService {
 
       const [data, total] = await this.refrenceConnectorRepository.findAndCount(
         {
+          where: {
+            surveyId: surveyId,
+          },
           skip: (page - 1) * limit,
           take: limit,
         }

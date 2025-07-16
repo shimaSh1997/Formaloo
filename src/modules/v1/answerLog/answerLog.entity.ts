@@ -14,6 +14,7 @@ import { v4 as uuidv4 } from "uuid";
 import { QuestionEntity } from "../question/question.entity";
 import { QuestionOptionEntity } from "../questionOption/questionOption.entity";
 import { SurveyEntity } from "../surveys/survey.entity";
+import { RefrenceConnectorEntity } from "../refrenceConnector/refrenceConnector.entity";
 @Entity("answer-log")
 export class AnswerLogEntity {
   @PrimaryGeneratedColumn()
@@ -34,13 +35,24 @@ export class AnswerLogEntity {
   })
   answererId: string;
 
-  // nullable would be true in order to categorize personal and public survey 
+  // nullable would be true in order to categorize personal and public survey
   @Column({
     type: "nvarchar",
     length: 500,
     nullable: true,
   })
   cellphoneNumber: string;
+
+  // In AnswerLogEntity
+  @ManyToOne(() => RefrenceConnectorEntity, (ref) => ref.answerLogs, {
+    nullable: true, // Important since it's only for private users
+    createForeignKeyConstraints: false, // Recommended to avoid migration issues
+  })
+  @JoinColumn({
+    name: "cellphoneNumber",
+    referencedColumnName: "cellphoneNumber",
+  })
+  refrenceConnector: RefrenceConnectorEntity | null;
 
   @ManyToOne(() => SurveyEntity, (survey) => survey.id, {
     nullable: false,

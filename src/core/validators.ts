@@ -103,7 +103,7 @@ export function ValidateBody(
         });
         return originalMethod.apply(this, [req, res, next]);
       } catch (error) {
-        console.log(error)
+        // console.log(error)
         if (isValidationError(error)) {
           httpResponse.badRequest({
             res,

@@ -9,6 +9,7 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
+import { AnswerLogEntity } from "../answerLog/answerLog.entity";
 
 @Entity("refrence-connector")
 export class RefrenceConnectorEntity {
@@ -29,6 +30,10 @@ export class RefrenceConnectorEntity {
     nullable: false,
   })
   cellphoneNumber: true;
+
+  // In RefrenceConnectorEntity
+  @OneToMany(() => AnswerLogEntity, (answerLog) => answerLog.refrenceConnector)
+  answerLogs: AnswerLogEntity[];
 
   @Column({
     type: "nvarchar",
