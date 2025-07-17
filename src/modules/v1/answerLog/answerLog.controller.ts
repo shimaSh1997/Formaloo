@@ -9,12 +9,12 @@ import {
   createAnswerLogListType,
 } from "./dtos/create.dto";
 import { AnswerLogEntity } from "./answerLog.entity";
-import { ValidateBody } from "../../../core/validators";
+import { ValidateBody, ValidateParams } from "../../../core/validators";
 import { IoException } from "../../../core/exceptionHandling";
 import { answerLogListWrappedSchema } from "./validators/create.validator";
-import { GetAnswerLogDto } from "./dtos/get.dto";
 import { SurveyService } from "../surveys/survey.service";
 import { v4 as uuidv4 } from "uuid";
+import { surveyIdParamsValidate } from "../surveys/validators/getBySurveyId.validator";
 
 @Controller("/answer-log")
 export class answerLogController {
@@ -50,7 +50,10 @@ export class answerLogController {
             surveyId: body.surveyId,
             cellphoneNumber: body.cellphoneNumber,
             //from header for private survey
-            answererId: typeof userId === "string" ? userId : "d20538ce-2840-4475-b776-efa946de8e63",
+            answererId:
+              typeof userId === "string"
+                ? userId
+                : "d20538ce-2840-4475-b776-efa946de8e63",
           })
         );
         const newAnswerLogPrivate = await this.answerLogService.createAnswerLog(
@@ -101,6 +104,7 @@ export class answerLogController {
     null,
     null
   )
+  @ValidateParams(surveyIdParamsValidate)
   async getAnswererIds(req: Request, res: Response): Promise<void> {
     try {
       const surveyId = req.params.surveyId;
@@ -126,8 +130,41 @@ export class answerLogController {
         res,
       });
     }
-  
   }
+
+  //   @Get(
+  //   "/:surveyId",
+  //   "Get answerLog data for user",
+  //   null,
+  //   null
+  // )
+  // async getAnswerForUser(req: Request, res: Response): Promise<void> {
+  //   try {
+  //     const surveyId = req.params.surveyId;
+  //     const result = await this.answerLogService.getAnswererIds(surveyId);
+  //     if (!result.data) {
+  //       this.httpResponse.internalServerError({
+  //         res,
+  //         message: result.message,
+  //         err: result.err,
+  //         code: result.code,
+  //         status: result.status,
+  //       });
+  //       return;
+  //     }
+  //     this.httpResponse.founded({
+  //       res,
+  //       data: result.data,
+  //       message: result.message,
+  //     });
+  //   } catch (error) {
+  //     console.log(error);
+  //     this.httpResponse.internalServerError({
+  //       res,
+  //     });
+  //   }
+
+  // }
 
   //   @Get("", "Get all questions", null, null)
   //   @ValidateQuery(paginationParamsValidation)
